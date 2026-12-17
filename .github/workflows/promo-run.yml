@@ -1,0 +1,152 @@
+name: promo-run
+run-name: ${{ inputs.label }}
+
+# Runs one Claude Code task headless on the owner's Console promo credit. PUBLIC repo: public channel work only.
+# Key: repo secret ANTHROPIC_API_KEY_PROMO (added by the owner; never printed, never copied elsewhere).
+# Results go to runs/<label>/ in this repo: RESULT.md, summary.json, changes.patch (if a target repo was given).
+
+on:
+  workflow_dispatch:
+    inputs:
+      label:
+        description: "Run name: letters, digits, dot, dash, underscore (unique per run)"
+        required: true
+      task_file:
+        description: "Path in this repo to the task prompt, e.g. tasks/<label>.md"
+        required: false
+        default: ""
+      task:
+        description: "Inline task text (used only when task_file is empty)"
+        required: false
+        default: ""
+      model:
+        description: "sonnet = mechanical (default), opus = harder work, haiku = trivial"
+        type: choice
+        options: [sonnet, opus, haiku]
+        default: sonnet
+      budget_usd:
+        description: "Hard cap in USD for this run"
+        required: false
+        default: "3"
+      target_repo:
+        description: "Optional public owner/name to work in (cloned; changes come back as a patch, nothing is pushed there)"
+        required: false
+        default: ""
+      target_ref:
+        description: "Optional branch of target_repo"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    if: github.repository == 'Jsingh-26/promo-runner' && github.actor == 'Jsingh-26'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      LABEL: ${{ inputs.label }}
+      MODEL: ${{ inputs.model }}
+      BUDGET: ${{ inputs.budget_usd }}
+      TARGET_REPO: ${{ inputs.target_repo }}
+      TARGET_REF: ${{ inputs.target_ref }}
+      TASK_FILE: ${{ inputs.task_file }}
+      TASK_TEXT: ${{ inputs.task }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check inputs
+        run: |
+          [[ "$LABEL" =~ ^[A-Za-z0-9._-]{1,80}$ ]] || { echo "Bad label"; exit 1; }
+          [[ -z "$TARGET_REPO" || "$TARGET_REPO" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || { echo "Bad target_repo"; exit 1; }
+          [[ -z "$TARGET_REF" || "$TARGET_REF" =~ ^[A-Za-z0-9._/-]+$ ]] || { echo "Bad target_ref"; exit 1; }
+          [[ "$BUDGET" =~ ^[0-9]+(\.[0-9]+)?$ ]] || { echo "Bad budget"; exit 1; }
+          [ -e "runs/$LABEL" ] && { echo "runs/$LABEL already exists; pick a new label"; exit 1; } || true
+          if [ -n "$TASK_FILE" ]; then
+            [[ "$TASK_FILE" =~ ^tasks/[A-Za-z0-9._-]+\.md$ && -f "$TASK_FILE" ]] || { echo "task_file must be an existing tasks/*.md"; exit 1; }
+            cp "$TASK_FILE" "$RUNNER_TEMP/task.md"
+          else
+            [ -n "$TASK_TEXT" ] || { echo "Give task_file or task"; exit 1; }
+            printf '%s\n' "$TASK_TEXT" > "$RUNNER_TEMP/task.md"
+          fi
+
+      - name: Check the credit left
+        id: guard
+        run: |
+          CAP=$(node scripts/ledger.js guard "$BUDGET")
+          echo "cap=$CAP" >> "$GITHUB_OUTPUT"
+          echo "Budget cap for this run: \$$CAP"
+
+      - name: Get the work folder
+        run: |
+          if [ -n "$TARGET_REPO" ]; then
+            git clone --depth 50 ${TARGET_REF:+--branch "$TARGET_REF"} "https://github.com/$TARGET_REPO" "$RUNNER_TEMP/work"
+          else
+            mkdir -p "$RUNNER_TEMP/work" && git -C "$RUNNER_TEMP/work" init -q
+          fi
+          git -C "$RUNNER_TEMP/work" config user.name promo-runner
+          git -C "$RUNNER_TEMP/work" config user.email promo-runner@users.noreply.github.com
+          git -C "$RUNNER_TEMP/work" add -A && git -C "$RUNNER_TEMP/work" commit -q --allow-empty -m base
+
+      - name: Run Claude on the promo key
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY_PROMO }}
+          CAP: ${{ steps.guard.outputs.cap }}
+        run: |
+          [ -n "$ANTHROPIC_API_KEY" ] || { echo "Secret ANTHROPIC_API_KEY_PROMO is not set"; exit 1; }
+          cd "$RUNNER_TEMP/work"
+          set +e
+          npx -y @anthropic-ai/claude-code@latest -p \
+            --model "$MODEL" \
+            --max-budget-usd "$CAP" \
+            --output-format json \
+            --permission-mode bypassPermissions \
+            --append-system-prompt "$(cat "$GITHUB_WORKSPACE/scripts/runner-rules.md")" \
+            < "$RUNNER_TEMP/task.md" > "$RUNNER_TEMP/out.json" 2> "$RUNNER_TEMP/stderr.log"
+          echo "exit=$?" > "$RUNNER_TEMP/exit.txt"
+          tail -c 3000 "$RUNNER_TEMP/stderr.log" || true
+
+      - name: Collect results
+        if: always()
+        run: |
+          OUT="runs/$LABEL"; mkdir -p "$OUT"
+          W="$RUNNER_TEMP/work"
+          node scripts/summarize.js "$RUNNER_TEMP/out.json" "$OUT/summary.json" "$LABEL" "$MODEL" > "$OUT/RESULT.md" || echo "No output from the run (see the Actions log)" > "$OUT/RESULT.md"
+          [ -f "$W/RESULT.md" ] && { printf '\n\n---\n\n' >> "$OUT/RESULT.md"; cat "$W/RESULT.md" >> "$OUT/RESULT.md"; rm -f "$W/RESULT.md"; }
+          cp "$RUNNER_TEMP/task.md" "$OUT/task.md"
+          git -C "$W" add -A
+          git -C "$W" diff --cached --binary > "$RUNNER_TEMP/changes.patch" || true
+          SIZE=$(stat -c %s "$RUNNER_TEMP/changes.patch" 2>/dev/null || echo 0)
+          if [ "$SIZE" -gt 0 ] && [ "$SIZE" -lt 50000000 ]; then cp "$RUNNER_TEMP/changes.patch" "$OUT/changes.patch"; fi
+          node scripts/ledger.js add "$LABEL" "$MODEL" "$OUT/summary.json"
+          node scripts/ledger.js status > "$OUT/credit-after.txt"
+          cat "$OUT/RESULT.md"; cat "$OUT/credit-after.txt"
+
+      - name: Keep big outputs as an artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.label }}
+          path: |
+            ${{ runner.temp }}/changes.patch
+            ${{ runner.temp }}/out.json
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Commit results
+        if: always()
+        run: |
+          git config user.name promo-runner
+          git config user.email promo-runner@users.noreply.github.com
+          git add runs ledger.csv
+          git commit -q -m "run $LABEL" || exit 0
+          for i in 1 2 3 4 5; do
+            git pull -q --rebase origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep $((i*5))
+          done
+          exit 1

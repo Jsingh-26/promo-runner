@@ -1,0 +1,7 @@
+{
+  "grant_usd": 72.01,
+  "as_of": "2026-12-17T20:45:00Z",
+  "renews": "around the 25th of each month (owner's words)",
+  "min_left_usd": 0.5,
+  "note": "The Console billing page is the truth. When it shows a different figure, run: node scripts/ledger.js set-left <USD>"
+}
