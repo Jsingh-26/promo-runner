@@ -1,0 +1,2 @@
+Promo credit: $72.01 as of 2026-12-17T20:45:00Z; spent since $0.02 in 1 runs; left about $71.99
+  2026-12-17T21:05:54.373Z  smoke-test-1  sonnet  $0.02
