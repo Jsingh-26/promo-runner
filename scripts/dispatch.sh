@@ -38,7 +38,7 @@ case "$cmd" in
         --jq ".workflow_runs[] | select(.name==\"$label\") | [.id,.status,(.conclusion//\"\"),.html_url] | @tsv" | head -1)
       if [ -n "$run" ]; then
         IFS=$'\t' read -r id st concl url <<<"$run"
-        if [ "$st" = "completed" ]; then echo "Done: $concl  $url"; exec "$0" result "$label"; fi
+        if [ "$st" = "completed" ]; then echo "Done: $concl  $url"; exec bash "$0" result "$label"; fi
         echo "$(date -u +%H:%M:%S) $st  $url"
       else
         echo "$(date -u +%H:%M:%S) not started yet"
