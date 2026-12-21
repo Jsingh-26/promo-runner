@@ -1,0 +1,64 @@
+name: promo-recover
+run-name: recover ${{ inputs.label }}
+
+# Recovers a promo-run whose last step (Commit results) failed, e.g. a ledger.csv clash when two runs finished
+# together: takes the run's kept artifact (changes.patch, out.json) and commits runs/<label>/ like a normal run.
+# Spends no credit. Added Dec 21 2026 (ledger.csv now merges by union, see .gitattributes).
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "The promo-run's run id"
+        required: true
+      label:
+        description: "The promo-run's label"
+        required: true
+      model:
+        description: "Model the run used"
+        required: false
+        default: opus
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  recover:
+    if: github.repository == 'Jsingh-26/promo-runner' && github.actor == 'Jsingh-26'
+    runs-on: ubuntu-latest
+    env:
+      LABEL: ${{ inputs.label }}
+      MODEL: ${{ inputs.model }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.label }}
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/a
+      - name: Write results
+        run: |
+          [[ "$LABEL" =~ ^[A-Za-z0-9._-]{1,80}$ ]] || { echo "Bad label"; exit 1; }
+          [ -e "runs/$LABEL/summary.json" ] && { echo "runs/$LABEL already recorded"; exit 0; } || true
+          OUT="runs/$LABEL"; mkdir -p "$OUT"; A="$RUNNER_TEMP/a"
+          node scripts/summarize.js "$A/out.json" "$OUT/summary.json" "$LABEL" "$MODEL" > "$OUT/RESULT.md"
+          [ -f "$A/changes.patch" ] && cp "$A/changes.patch" "$OUT/changes.patch"
+          node scripts/ledger.js add "$LABEL" "$MODEL" "$OUT/summary.json"
+          node scripts/ledger.js status > "$OUT/credit-after.txt"
+          cat "$OUT/RESULT.md" | head -20; cat "$OUT/credit-after.txt"
+      - name: Commit
+        run: |
+          git config user.name promo-runner
+          git config user.email promo-runner@users.noreply.github.com
+          git add runs ledger.csv
+          git commit -q -m "recover $LABEL" || exit 0
+          for i in 1 2 3 4 5; do
+            git pull -q --rebase origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep $((i*5))
+          done
+          exit 1
