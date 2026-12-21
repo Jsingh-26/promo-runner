@@ -1,0 +1,2689 @@
+diff --git a/films/osiris/src/cards_eg.py b/films/osiris/src/cards_eg.py
+new file mode 100644
+index 0000000..4c767dd
+--- /dev/null
++++ b/films/osiris/src/cards_eg.py
+@@ -0,0 +1,986 @@
++"""Myths in Ink, film 3 (Isis and Osiris): cards, the source tag, maps, timelines, tables (design 4 and 5d).
++
++Built on film 2's cards.py (imported as C: lettering, label, fit_size, _fit, title-safe cameras, map halo labels,
++dotted lines, wrapping). Every function inks into an ink2.Sketch from film-local time t0 and is fully drawn by
++t0 + dur (C._fit squeezes, never stretches); each returns a dict of anchors. World px, 1920 x 1080, laid out for
++the still camera (1, 960, 540); full cards survive C.card_cam's slow push-in (the border stays in frame).
++
++Rules kept here
++  - The accent (sk.red, EGYPTIAN BLUE in this film) appears on cards ONLY as the thin rule under a reference or a
++    title (blue_rule), the drift line of the chest on the sea (map_card drift=True) and nothing else.
++  - Nothing is written in hieroglyphs: English only. Lettering never overlaps lettering (check with layout_issues).
++  - TAG_BOX (lower-left 420 x 90 px) belongs to the source tag: no other lettering of this module goes there
++    (references sit lower RIGHT). The full-card border's lotus bud sits in that corner, but full cards are the film's
++    own voice and carry no tag; on pictures with a tag, use no border.
++  - Minimum lettering: quotes 66, labels 42, references 34+ (C.Q_MIN, C.LBL_MIN, C.REF_MIN); small lettering appears
++    fast and whole (C._text). The tag itself is the one exception (fit to 420 px, never under 30 px).
++
++Public API
++  Furniture
++    lotus_border(sk, rect=CARD_RECT, t0=0, dur=1.6, gap=12, inset=26, w=2.0, a=1.0)
++        a plain double ruled border; a closed lotus BUD on a short curved stem at the lower-left corner; the rules
++        ink in FROM the bud and run round the card (outer rule anticlockwise, inner just after).
++        -> {'outer': rect of the outer rule, 'inner': rect of the inner rule, 'bud': (x, y) bud centre, 'corner'}
++    blue_rule(sk, x, y, w=110, t0=None, dur=0.4)   = C.accent_rule (the card's one blue rule, centred on x)
++    ink_tag(sk, text, t0=None, x=104, y=1000, rule=True, dur=0.04)   the SOURCE TAG, lower left, whole at once
++        (dur 0.04 = one frame, so the engine's lettering wipe never shows). text: a TAGS key or any string; small
++        spaced capitals fit to TAG_W (400 px) from 36 px down to 30 px; a tag too long for one line ('PAPYRUS
++        CHESTER BEATTY I, c. 1147 BCE') goes on two lines, name over date, inside TAG_BOX.
++        -> {'box', 'size', 'txt', 'lines'}
++        TAGS = {'PLU', 'PT', 'HYMN', 'HDT', 'CB', 'BD'} (US = the film's own voice: no tag). TAG_BOX = (96, 936, 516, 1026)
++    layout_issues(sk, i0=0, tag=False) -> list of strings: text items overlapping each other, or entering TAG_BOX
++        (tag=True: the tag's own lettering is allowed there). Use in still/demo checks.
++  Cards
++    chapter_card(sk, numeral, title, t0=0, dur=2.8, rect=CARD_RECT, border_pre=False)
++        -> {'inner', 'numeral_y', 'rule_y', 'title_y', 'bud'}      CHAPTERS = {'I'..'VI'}
++    chapter_shot(start, end, numeral, title=None, seed=5, border_pre=False) -> myth.Shot (4 s, card_cam push-in)
++    quote_card(sk, lines, ref, translator='trans. Babbitt, 1936', t0=0, dur=4.0, highlight=None, size=70, cy=470,
++               quotes=True)   English, italic, centred; reference + translator lower right, blue rule under them.
++        -> {'lines': [(x0, y, x1)], 'highlight', 'ref_xy', 'rule_y'}
++    QUOTES = {key: (lines, ref, translator)}: Q-numbers of design 2b, copied exactly (a selection; add more the same way)
++    quote_from_key(sk, key, t0, dur, **kw)
++    word_card(sk, t0=0, dur=3.0)          CATTLE = OFFICE / 'one Egyptian word, two meanings'; ref lower right.
++    crosslink_card(sk, t0=0, dur=3.0, text='Demeter at Eleusis: see Persephone and Hades')
++        the part before ':' large italic, the rest small capitals under a blue rule.
++    family_tree(sk, t0=0, dur=5.0, card=True)   GEB + NUT > OSIRIS, ISIS, SET, NEPHTHYS; OSIRIS + ISIS > HORUS
++        -> {'pos': {name: (x, y)}}
++    versions_table(sk, kind, t0=0, dur=5.0, rows_revealed=None, row_times=None, rows=None, card=True)
++        kind: 'death' (p26) | 'pieces' (p39; Diodorus 26; temple lists '14, 16 or 42': design flags 'sixteen' as
++        to verify) | 'eye' (p63) | 'leftout' (p79: PLACEHOLDER rows, pass rows=[(source, date, value), ...]).
++        row_times: absolute times at which each row inks (rows ink when narrated); rows_revealed: draw only n rows.
++        -> {'rows': [(y_top, y_bottom, t)], 'cols'}       VERSIONS = {kind: spec}
++    score_strip(sk, t0=0, dur=1.5, n=0, y=SCORE_Y, note=False, note_t=None)
++        a narrow paper band at the top of the frame: 'FOR HORUS', then n tally ticks inking one by one; note=True
++        adds the italic 'never enforced' at the right end (at note_t). -> {'y', 'x0', 'gap', 'ticks': [x], 'band'}
++    score_add(sk, k, t, y=SCORE_Y, dur=0.25)   tick number k (0-based) at time t (5th tick strikes through 4)
++  Maps
++    map_card(sk, view='egypt' | 'emed', t0=0, dur=5.0, labels=True, drift=False, marks=0, border=True, seed=3,
++             marks_t0=None, marks_dur=None)
++        'egypt': the Delta and the valley to Philae (portrait panel x 400-1520); labels Delta, Sais, Buto (Chemmis),
++                 Heliopolis, Memphis/Saqqara, Abydos, Thebes, Philae, the seas, Nile.
++        'emed':  the eastern Mediterranean, Delta to Byblos, Cyprus (and Crete's east end at the edge).
++        labels True | False | tuple of keys.  drift=True: the chest's dotted BLUE drift line, Tanitic mouth to
++        Byblos.  marks=14: fourteen ink marks spreading from the Delta (after the map; or call fourteen_marks); on
++        'emed' only the marks inside the panel (the Delta ones) are drawn.
++        -> {'proj', 'panel', 'pts': {place: (x, y)}, 'drift': Nx2 or None, 'marks': [(x, y, t)], 'times'}
++    fourteen_marks(sk, t0, dur, view='egypt', proj=None) -> [(x, y, t)]   (proj from map_card's anchors)
++    drift_line(sk, t0, dur, proj) -> Nx2
++    Data (lon, lat), simplified by hand from known coordinates: MED_COAST, RED_SEA, CYPRUS, CRETE, NILE_MAIN,
++    NILE_ROSETTA, NILE_DAMIETTA, NILE_NUBIA, DELTA_FIELDS, PLACES, FOURTEEN, DRIFT. Checked: Alexandria 29.92E
++    31.20N, Rosetta mouth 30.37/31.47, Damietta mouth 31.84/31.52, Port Said 32.30/31.27, El Arish 33.80/31.13,
++    Gaza 34.45/31.50, Haifa 34.99/32.82, Tyre 35.19/33.27, Beirut 35.50/33.90, Byblos 35.65/34.12, Tripoli 35.83/34.44,
++    Suez 32.55/29.97, Ras Muhammad 34.25/27.73, Cape Andreas 34.59/35.69, Cape Gata 33.03/34.56, Cairo 31.24/30.04,
++    Asyut 31.18/27.18, Luxor 32.64/25.70, Aswan 32.90/24.09 (from general reference knowledge; no page was fetched).
++  Timelines
++    timeline(sk, form='history' | 'story', t0=0, dur=6.0, keys=None, y=TL_Y)
++        history: one long line, world x 160..TL_X1 (3900 px), dated marks, labels alternate above/below and step
++                 to a second tier rather than overlap; marks ink as the line reaches them. The camera pans along:
++                 anchors['x'][key] = mark x.  TL_X(year) (BCE negative), TL_MARKS, tl_mark(sk, key, t0).
++        story:   one frame wide: six marks with ink emblems (STORY: reign crook+flail / chest / search kite / child /
++                 trial balance / judge feather). story_emblem(sk, kind, x, y, s).
++        -> {'x': {key: x}, 'y', 'labels': {key: box}, 'world_w'}
++"""
++import math
++import numpy as np
++import ink2
++from ink2 import seg, poly, arc, ell, ellpoly, bez, quad, smooth, text_box
++import cards as C
++from cards import _t, _fit, _text, tw, fit_size, label, _rect, _close
++from pal import OCHRE, SAND, SIENNA, UMBERW, PAPYRUS, OLIVE, SEA
++
++CARD_RECT = C.CARD_RECT
++TAG_BOX = (96, 936, 516, 1026)
++TAG_W = 400
++LEAD = C.LEAD
++
++# =================================================================== layout check
++
++
++def _text_items(items):
++    return [it for it in items if it[0] == 't']
++
++
++def layout_issues(sk, i0=0, tag=False, pad=2):
++    """problems in the lettering added since item i0: overlapping text boxes, lettering inside TAG_BOX"""
++    T = _text_items(sk.items[i0:])
++    boxes = [(text_box(it[1]), it[1]['txt']) for it in T]
++    out = []
++    for i, (b, s) in enumerate(boxes):
++        for b2, s2 in boxes[i + 1:]:
++            if b[0] < b2[2] - pad and b2[0] < b[2] - pad and b[1] < b2[3] - pad and b2[1] < b[3] - pad:
++                out.append('overlap: %r / %r' % (s, s2))
++        inside = b[0] < TAG_BOX[2] and b[2] > TAG_BOX[0] and b[1] < TAG_BOX[3] and b[3] > TAG_BOX[1]
++        if inside and not (tag and s in _TAGGED):
++            out.append('in tag box: %r' % s)
++    return out
++
++
++_TAGGED = set()
++
++# =================================================================== furniture
++
++
++def blue_rule(sk, x, y, w=110, t0=None, dur=0.4, lw=3.0):
++    """the card's one thin rule in the accent (Egyptian blue), centred on x"""
++    return C.accent_rule(sk, x, y, w=w, t0=t0, dur=dur, lw=lw)
++
++
++def _bud(cx, cy, s=1.0, ang=-0.45):
++    """a closed lotus bud (pointed, plump), its base at the origin side; returns outline, petal line, sepals"""
++    h, wd = 46 * s, 17 * s
++    t = np.linspace(0, 1, 24)
++    # right half from base to tip, then the left half back
++    xr = wd * np.sin(np.pi * t ** 0.8) * (1 - 0.25 * t)
++    yr = -h * t
++    R = np.stack([xr, yr], 1)
++    Lf = np.stack([-xr[::-1], yr[::-1]], 1)
++    out = np.vstack([R, Lf[1:]])
++    # the inner petals: two curves from the base meeting at the tip, the middle petal between them
++    mid = (quad((-wd * 0.15, -h * 0.04), (-wd * 0.95, -h * 0.55), (0, -h * 0.97)),
++           quad((wd * 0.15, -h * 0.04), (wd * 0.95, -h * 0.55), (0, -h * 0.97)))
++    sep_r = quad((0, 0), (wd * 1.15, -h * 0.12), (wd * 0.85, -h * 0.42))
++    sep_l = quad((0, 0), (-wd * 1.15, -h * 0.12), (-wd * 0.85, -h * 0.42))
++
++    def place(P):
++        return ink2.rot(np.asarray(P, float), (0, 0), ang) + (cx, cy)
++    return place(out), [place(m) for m in mid], place(sep_r), place(sep_l)
++
++
++def lotus_border(sk, rect=CARD_RECT, t0=0.0, dur=1.6, gap=12, inset=26, w=2.0, a=1.0):
++    """plain double ruled border with a lotus bud on a curved stem at the lower-left corner; inks in from the bud"""
++    T0 = _t(sk, t0)
++    i0 = len(sk.items)
++    ox0, oy0, ox1, oy1 = rect[0] + inset, rect[1] + inset, rect[2] - inset, rect[3] - inset
++    ix0, iy0, ix1, iy1 = ox0 + gap, oy0 + gap, ox1 - gap, oy1 - gap
++    # the bud stands just inside the corner, leaning into the card; its stem curves down into the corner
++    bx, by = ix0 + 44, iy1 - 30
++    O, M, S1, S2 = _bud(bx, by, s=1.15, ang=0.5)
++    sk.at(T0)
++    sk.add(O, w=w * 0.95, a=a, wob=0.15, dur=0.22)
++    for m in M:
++        sk.add(m, w=w * 0.6, a=a * 0.85, wob=0.1, dur=0.06)
++    sk.add(S1, w=w * 0.8, a=a, wob=0.1, dur=0.06)
++    sk.add(S2, w=w * 0.8, a=a, wob=0.1, dur=0.06)
++    stem = bez((bx, by), (bx - 6, by + 20), (ox0 + 10, oy1 - 4), (ox0, oy1))
++    sk.add(stem, w=w * 0.9, a=a, wob=0.1, dur=0.1)
++    tb = sk.t
++    outer = np.vstack([seg((ox0, oy1), (ox1, oy1)), seg((ox1, oy1), (ox1, oy0))[1:], seg((ox1, oy0), (ox0, oy0))[1:],
++                       seg((ox0, oy0), (ox0, oy1))[1:]])
++    inner = np.vstack([seg((ix0 + 30, iy1), (ix1, iy1)), seg((ix1, iy1), (ix1, iy0))[1:],
++                       seg((ix1, iy0), (ix0, iy0))[1:], seg((ix0, iy0), (ix0, iy1 - 66))[1:]])
++    d = 1.0
++    sk.items.append(('s', sk.wobble(outer, 0.3), w, a, sk.layer, tb, d))
++    sk.items.append(('s', sk.wobble(inner, 0.3), w * 0.6, a * 0.85, sk.layer, tb + 0.12, d))
++    sk.t = tb + d + 0.12
++    _fit(sk, i0, T0, dur, stretch=False)
++    return dict(outer=(ox0, oy0, ox1, oy1), inner=(ix0, iy0, ix1, iy1), bud=(bx, by - 20), corner=(ox0, oy1))
++
++
++def _pre(sk, i0, i1):
++    """items i0..i1 are present from the shot's first frame"""
++    for k in range(i0, i1):
++        sk.items[k] = sk.items[k][:-2] + (-1.0, 0.0)
++
++
++TAGS = {'PLU': 'PLUTARCH, c. 100 CE', 'PT': 'PYRAMID TEXTS, c. 2350 BCE', 'HYMN': 'HYMN TO OSIRIS, c. 1400 BCE',
++        'HDT': 'HERODOTUS, c. 430 BCE', 'CB': 'PAPYRUS CHESTER BEATTY I, c. 1147 BCE',
++        'BD': 'BOOK OF THE DEAD, c. 1250 BCE'}
++
++
++def ink_tag(sk, text, t0=None, x=104, y=1000, rule=True, dur=0.04, a=1.0):
++    """the source tag: small spaced capitals ('c.' stays lower case), lower left, appearing whole at once.
++    text: a TAGS key or a string. Changes only on a cut (start a new tag in the next shot)."""
++    txt = TAGS.get(text, text)
++    T = txt.upper().replace('C. ', 'c. ')
++    T0 = _t(sk, t0)
++    size, k = 36, 0.12
++    while size > 30 and tw(T, size, 'serif', size * k) > TAG_W:
++        size -= 1
++    lines = [(T, y)]
++    if tw(T, size, 'serif', size * k) > TAG_W and ', ' in T:     # too long for one line: name / date, two lines
++        a_, b_ = T.rsplit(', ', 1)
++        size = 36
++        while size > 30 and tw(a_, size, 'serif', size * k) > TAG_W:
++            size -= 1
++        lines = [(a_, y - 22), (b_, y + 16)]
++        rule = False
++    while k > 0.02 and max(tw(l, size, 'serif', size * k) for l, _ in lines) > TAG_W:
++        k -= 0.02
++    if rule:
++        sk.items.append(('s', seg((x, y - 34), (x + 54, y - 34)), 1.5, 0.9 * a, sk.layer, T0, dur))
++    L = sk.layer
++    sk.on(math.floor(L) + 0.5 + 0.449)
++    bs = []
++    for l, yy in lines:   # dur 0.04 = one frame: the engine's left-to-right wipe never shows
++        pay = dict(txt=l, x=x, y=yy, size=size, font='serif', anchor='lm', red=False, track=size * k)
++        sk.items.append(('t', pay, a, sk.layer, T0, dur))
++        bs.append(text_box(pay))
++        _TAGGED.add(l)
++    sk.on(L)
++    sk.t = T0 + dur
++    b = (min(q[0] for q in bs), min(q[1] for q in bs), max(q[2] for q in bs), max(q[3] for q in bs))
++    return dict(box=b, size=size, txt=T, lines=len(lines))
++
++
++# =================================================================== chapter cards
++CHAPTERS = {'I': 'The King of the Black Land', 'II': 'The Chest', 'III': 'The Pillar at Byblos',
++            'IV': 'The Child in the Marsh', 'V': 'Eighty Years in Court', 'VI': 'The Judge of the Dead'}
++
++
++def chapter_card(sk, numeral, title, t0=0.0, dur=2.8, rect=CARD_RECT, border_pre=False):
++    """Roman numeral, blue rule, title in spaced capitals, inside the lotus border.
++    border_pre=True: the border is there from the first frame; only the lettering inks in."""
++    T0 = _t(sk, t0)
++    i0 = len(sk.items)
++    ny, ry, ty = 440, 512, 600
++    T = title.upper()
++    size = fit_size(T, 70, 1440, 'serif', 0.16)
++    if border_pre:
++        B = lotus_border(sk, rect, T0, 0.5)
++        _pre(sk, i0, len(sk.items))
++        i1 = len(sk.items)
++        sk.at(T0)
++        _text(sk, numeral, 960, ny, size=66, font='serif', track=10, dur=0.2 + 0.06 * len(numeral))
++        blue_rule(sk, 960, ry, t0=T0 + dur * 0.22, dur=0.3)
++        sk.at(T0 + dur * 0.32)
++        _text(sk, T, 960, ty, size=size, font='serif', track=size * 0.16, dur=dur * 0.45)
++        _fit(sk, i1, T0, dur, stretch=False)
++    else:
++        B = lotus_border(sk, rect, T0, dur * 0.6)
++        sk.at(T0 + LEAD + 0.2)
++        _text(sk, numeral, 960, ny, size=66, font='serif', track=10, dur=0.25 + 0.08 * len(numeral))
++        blue_rule(sk, 960, ry, t0=T0 + LEAD + 0.55, dur=0.35)
++        sk.at(T0 + LEAD + 0.75)
++        _text(sk, T, 960, ty, size=size, font='serif', track=size * 0.16, dur=min(dur * 0.38, 1.1))
++        _fit(sk, i0, T0, dur, stretch=False)
++    return dict(inner=B['inner'], numeral_y=ny, rule_y=ry, title_y=ty, bud=B['bud'])
++
++
++def chapter_shot(start, end, numeral, title=None, seed=5, border_pre=False):
++    """a myth.Shot for a chapter card (4 s): border from the bud, numeral, blue rule, title; slow push-in"""
++    import myth
++    title = title or CHAPTERS[numeral]
++
++    def draw(S):
++        if border_pre:
++            chapter_card(S.sk, numeral, title, t0=0.1, dur=1.9, border_pre=True)
++        else:
++            chapter_card(S.sk, numeral, title, t0=0.0, dur=2.8)
++        S.cam = C.card_cam(S.dur)
++        S.night = 0.0
++
++    sh = myth.Shot(start, draw, name=f'chapter {numeral}', seed=seed)
++    if end is not None:
++        sh.end = end
++    return sh
++
++
++# =================================================================== quote cards
++TR_PLU = 'trans. Babbitt, 1936'
++TR_BR = 'trans. Breasted, 1912'
++TR_HY = 'trans. Budge, 1912'
++TR_BD = 'trans. Budge'
++TR_HDT = 'trans. Macaulay, 1890'
++
++# copied exactly from design 2b (a selection; key = Q number). lines: one string or a list (our line breaks)
++QUOTES = {
++    'Q1': ('Here follows the story related in the briefest possible words', 'Plutarch, Isis and Osiris 12', TR_PLU),
++    'Q2': ('This he did by showing them the fruits of cultivation, by giving them laws, and by teaching them to '
++           'honour the gods.', 'Plutarch, Isis and Osiris 13', TR_PLU),
++    'Q3': ('formed a group of conspirators seventy-two in number', 'Plutarch, Isis and Osiris 13', TR_PLU),
++    'Q6': ('the waves had gently set it down in the midst of a clump of heather', 'Plutarch, Isis and Osiris 15',
++           TR_PLU),
++    'Q8': ('Recognizing the body he divided it into fourteen parts', 'Plutarch, Isis and Osiris 18', TR_PLU),
++    'Q14': ('his brother Set felled him to the earth in Nedyt', 'Pyramid Texts §1256', TR_BR),
++    'Q18': ('Osiris was drowned in his new water', 'Shabaka Stone', TR_BR),
++    'Q19': (['Isis the magician avenged her brother.', 'She went about seeking for him untiringly.'],
++            'Great Hymn to Osiris', TR_HY),
++    'Q24': ('The heart of Osiris hath in very truth been weighed, and his Heart-soul hath borne testimony on his '
++            'behalf;', 'Book of the Dead (Papyrus of Ani)', TR_BD),
++    'Q25': ('The devourer Am-mit shall not be permitted to prevail over him.', 'Book of the Dead (Papyrus of Ani)',
++            TR_BD),
++    'Q26': ('Also at Saïs there is the burial-place of him whom I account it not pious to name in connexion with '
++            'such a matter,', 'Herodotus 2.170', TR_HDT),
++}
++
++
++def quote_card(sk, lines, ref, translator=TR_PLU, t0=0.0, dur=4.0, highlight=None, size=70, cy=470, quotes=True,
++               rect=CARD_RECT, border=True):
++    """an English quotation, italic and centred, in the lotus border; reference and translator lower right with the
++    blue rule under them. highlight: a word to underline in ink."""
++    T0 = _t(sk, t0)
++    i0 = len(sk.items)
++    if border:
++        lotus_border(sk, rect, T0, dur * 0.3)
++    size = max(size, C.Q_MIN)
++    maxw = 1480
++    L = C._wrap_lines(C._quote_lines(lines, quotes), size, maxw)
++    mw = maxw
++    while len(L) > 1 and ' ' not in L[-1].strip() and mw > 1000:   # no lone last word: rebalance the lines
++        mw -= 60
++        L = C._wrap_lines(C._quote_lines(lines, quotes), size, mw)
++    size = max(C.Q_MIN, min(fit_size(l, size, maxw, 'serif_i') for l in L))
++    lh = size * 1.36
++    cy = min(cy, 780 - (len(L) - 1) * lh / 2)
++    y0 = cy - lh * (len(L) - 1) / 2
++    out, hl = [], None
++    sk.at(T0 + LEAD + 0.2)
++    budget = dur * 0.4
++    tot = sum(len(l) for l in L)
++    for k, l in enumerate(L):
++        y = y0 + k * lh
++        _text(sk, l, 960, y, size=size, font='serif_i', dur=budget * len(l) / tot, adv=1.0)
++        b = text_box(dict(txt=l, x=960, y=y, size=size, font='serif_i', anchor='mm', track=0))
++        out.append((b[0], y, b[2]))
++        if highlight and hl is None and highlight in l:
++            i = l.index(highlight)
++            xa = b[0] + tw(l[:i], size, 'serif_i')
++            hl = (xa, xa + tw(highlight, size, 'serif_i'), y + size * 0.42)
++    if hl:
++        sk.add(seg((hl[0] - 2, hl[2]), (hl[1] + 2, hl[2] + 1.5)), w=2.6, dur=0.4, wob=0.3)
++    sk.at(T0 + dur * 0.72)
++    xr, yb = 1760, 900
++    yref = yb - (50 if translator else 0)
++    _text(sk, ref, xr, yref, size=C.REF_SIZE, font='serif_i', anchor='rm', a=0.95)
++    if translator:
++        _text(sk, translator, xr, yb, size=C.SUB_MIN, font='serif_i', anchor='rm', a=0.9)
++    wref = max(tw(ref, C.REF_SIZE, 'serif_i'), tw(translator or '', C.SUB_MIN, 'serif_i'))
++    blue_rule(sk, xr - min(110, wref) / 2, yb + 36, w=min(110, wref), dur=0.3, lw=2.8)
++    _fit(sk, i0, T0, dur, stretch=False)
++    return dict(lines=out, highlight=hl, ref_xy=(xr, yref), rule_y=yb + 36)
++
++
++def quote_from_key(sk, key, t0=0.0, dur=4.0, **kw):
++    lines, ref, tr = QUOTES[key]
++    return quote_card(sk, lines, ref, tr, t0=t0, dur=dur, **kw)
++
++
++# =================================================================== word card, cross-link
++def word_card(sk, t0=0.0, dur=3.0, ref='Papyrus Chester Beatty I', border=True):
++    """CATTLE = OFFICE: one Egyptian word, two meanings (English only)"""
++    T0 = _t(sk, t0)
++    i0 = len(sk.items)
++    if border:
++        lotus_border(sk, CARD_RECT, T0, dur * 0.3)
++    sz = 96
++    trk = sz * 0.14
++    wl, wr = tw('CATTLE', sz, 'serif', trk), tw('OFFICE', sz, 'serif', trk)
++    sk.at(T0 + LEAD + 0.2)
++    _text(sk, 'CATTLE', 960 - 70, 450, size=sz, anchor='rm', track=trk, dur=0.35)
++    _text(sk, '=', 960, 446, size=sz, dur=0.1)
++    _text(sk, 'OFFICE', 960 + 70, 450, size=sz, anchor='lm', track=trk, dur=0.35)
++    sk.at(sk.t + 0.25)
++    _text(sk, 'one Egyptian word, two meanings', 960, 590, size=50, font='serif_i', dur=0.45)
++    sk.at(T0 + dur * 0.75)
++    _text(sk, ref, 1760, 900, size=C.REF_SIZE, font='serif_i', anchor='rm', a=0.95)
++    blue_rule(sk, 1760 - 55, 936, w=110, dur=0.3, lw=2.8)
++    _fit(sk, i0, T0, dur, stretch=False)
++    return dict(cattle=(960 - 70 - wl / 2, 450), office=(960 + 70 + wr / 2, 450), gloss_y=590)
++
++
++def crosslink_card(sk, t0=0.0, dur=3.0, text='Demeter at Eleusis: see Persephone and Hades', border=True):
++    """a cross-link to an earlier film: 'A: see B' -> A large italic, a blue rule, B in small capitals"""
++    T0 = _t(sk, t0)
++    i0 = len(sk.items)
++    if border:
++        lotus_border(sk, CARD_RECT, T0, dur * 0.3)
++    a, _, b = text.partition(':')
++    a, b = a.strip(), b.strip()
++    sa = fit_size(a, 80, 1400, 'serif_i')
++    sk.at(T0 + LEAD + 0.2)
++    _text(sk, a, 960, 450, size=sa, font='serif_i', dur=0.5)
++    blue_rule(sk, 960, 530, w=110, dur=0.3)
++    if b:
++        sb = fit_size(b.upper(), 50, 1400, 'serif', 0.16)
++        label(sk, b, 960, 610, size=sb, dur=0.4)
++    _fit(sk, i0, T0, dur, stretch=False)
++    return dict(a_y=450, rule_y=530, b_y=610)
++
++
++# =================================================================== family tree
++def family_tree(sk, t0=0.0, dur=5.0, card=True):
++    """GEB + NUT over OSIRIS, ISIS, SET, NEPHTHYS; OSIRIS + ISIS over HORUS (small capitals, ink lines)"""
++    T0 = _t(sk, t0)
++    i0 = len(sk.items)
++    if card:
++        lotus_border(sk, CARD_RECT, T0, dur * 0.25)
++    sz = 52
++    pos = {'geb': (900, 250), 'nut': (1020, 250), 'osiris': (440, 520), 'isis': (800, 520), 'set': (1140, 520),
++           'nephthys': (1480, 520), 'horus': (620, 790)}
++    sk.at(T0 + LEAD + 0.2)
++    label(sk, 'Geb', pos['geb'][0] - 20, 250, size=sz, anchor='rm')
++    _text(sk, '+', 960, 247, size=48)
++    label(sk, 'Nut', pos['nut'][0] + 20, 250, size=sz, anchor='lm')
++    yb = 400
++    sk.add(seg((960, 292), (960, yb)), w=1.9, dur=0.2)
++    sk.add(seg((440, yb), (1480, yb)), w=1.9, dur=0.35)
++    for k in ('osiris', 'isis', 'set', 'nephthys'):
++        sk.add(seg((pos[k][0], yb), (pos[k][0], pos[k][1] - 44)), w=1.9, dur=0.1)
++    for k in ('osiris', 'isis', 'set', 'nephthys'):
++        label(sk, k, *pos[k], size=sz)
++    # Osiris + Isis: a joining line under both names, a drop to Horus
++    yj = 600
++    sk.add(poly((440, 566), (440, yj), (800, yj), (800, 566)), w=1.9, dur=0.3)
++    _text(sk, '+', 620, yj - 30, size=44)
++    sk.add(seg((620, yj), (620, pos['horus'][1] - 46)), w=1.9, dur=0.2)
++    label(sk, 'Horus', *pos['horus'], size=sz)
++    blue_rule(sk, 960, 900, dur=0.3)
++    _fit(sk, i0, T0, dur, stretch=False)
++    return dict(pos=pos)
++
++
++# =================================================================== versions tables
++VERSIONS = {
++    'death': dict(title='How he dies', head=('source', 'says'),
++                  rows=[('Pyramid Texts', 'c. 2350 BCE', '“felled”'), ('Shabaka Stone', 'c. 710 BCE copy', '“drowned”'),
++                        ('Plutarch', 'c. 100 CE', 'the chest')]),
++    'pieces': dict(title='How many pieces', head=('source', 'pieces'),
++                   rows=[('Plutarch', 'c. 100 CE', '14'), ('Diodorus', 'c. 50 BCE', '26'),
++                         ('Egyptian temple lists', '', '14, 16 or 42')]),   # design flags 'sixteen': verify or drop
++    'eye': dict(title='Who heals the eye', head=('source', 'healer'),
++                rows=[('Pyramid Texts', 'the older texts', 'Thoth'), ('Chester Beatty I', 'the Contendings', 'Hathor')]),
++    # PLACEHOLDER (p79 not written yet): pass rows=[(source, date, what it leaves out), ...]
++    'leftout': dict(title='Who leaves out what', head=('source', 'leaves out'),
++                    rows=[('Pyramid Texts', 'c. 2350 BCE', '[placeholder]'), ('Herodotus', 'c. 430 BCE', '[placeholder]'),
++                          ('Plutarch', 'c. 100 CE', '[placeholder]')]),
++}
++
++
++def versions_table(sk, kind='death', t0=0.0, dur=5.0, rows_revealed=None, row_times=None, rows=None, card=True,
++                   title=None, head=None):
++    """a ruled table filled row by row (source and date | what it says). row_times: absolute times for each row."""
++    spec = dict(VERSIONS[kind])
++    if rows is not None:
++        spec['rows'] = list(rows)
++    R = spec['rows']
++    T0 = _t(sk, t0)
++    i0 = len(sk.items)
++    if card:
++        lotus_border(sk, CARD_RECT, T0, min(1.2, dur * 0.25))
++    n = len(R) if rows_revealed is None else max(0, min(len(R), rows_revealed))
++    cols = (260, 1000, 1660)
++    rh = 140
++    ht = 360 + (40 if len(R) < 3 else 0)
++    sk.at(T0 + LEAD + 0.2)
++    label(sk, title or spec['title'], 960, 190, size=50)
++    blue_rule(sk, 960, 246, dur=0.3)
++    for x, txt in zip((cols[0] + 20, cols[1] + 40), head or spec['head']):
++        label(sk, txt, x, ht - 36, size=C.LBL_MIN, anchor='lm', a=0.8)
++    sk.add(seg((cols[0], ht), (cols[2], ht)), w=2.2, dur=0.35)
++    t_head = sk.t
++    sk.items.append(('s', sk.wobble(seg((cols[1], ht - 64), (cols[1], ht + len(R) * rh)), 0.2), 1.2, 0.6, sk.layer,
++                     t_head, 0.3))
++    if row_times is None:
++        per = (dur * 0.72) / max(1, n)
++        row_times = [T0 + dur * 0.24 + per * k for k in range(n)]
++    out = []
++    for k in range(n):
++        src, date, val = R[k]
++        ya, yb = ht + k * rh, ht + (k + 1) * rh
++        ym = (ya + yb) / 2
++        tt = row_times[k]
++        sk.at(tt)
++        _text(sk, src, cols[0] + 20, ym - (20 if date else 0), size=50, anchor='lm', dur=0.25)
++        if date:
++            _text(sk, date, cols[0] + 22, ym + 34, size=C.SUB_MIN, font='serif_i', anchor='lm', a=0.85)
++        vs = fit_size(val, 58, cols[2] - cols[1] - 70, 'serif_i')
++        _text(sk, val, cols[1] + 40, ym, size=vs, font='serif_i', anchor='lm', dur=0.3)
++        sk.add(seg((cols[0], yb), (cols[2], yb)), w=1.2, a=0.6, dur=0.2)
++        out.append((ya, yb, tt))
++    if row_times is not None and n and max(row_times[:n]) > T0 + dur:
++        pass   # explicit row times past t0 + dur are the caller's choice: no squeeze of the narrated rows
++    else:
++        _fit(sk, i0, T0, dur, stretch=False)
++    return dict(rows=out, cols=cols, head_y=ht)
++
++
++# =================================================================== score strip
++SCORE_Y = 120
++SCORE_X0, SCORE_GAP = 720, 46
++
++
++def score_strip(sk, t0=0.0, dur=1.5, n=0, y=SCORE_Y, note=False, note_t=None, x0=300, x1=1620):
++    """a narrow paper band near the top of the frame tallying the court's rulings for Horus"""
++    T0 = _t(sk, t0)
++    i0 = len(sk.items)
++    h = 84
++    band = (x0, y - h / 2, x1, y + h / 2)
++    sk.occ(_rect(*band), dur=0.2)
++    sk.add(seg((x0, band[1]), (x1, band[1])), w=1.6, a=0.9, wob=0.2, dur=0.3)
++    sk.add(seg((x0, band[3]), (x1, band[3])), w=1.6, a=0.9, wob=0.2, dur=0.3)
++    label(sk, 'for Horus', x0 + 30, y, size=C.LBL_MIN, anchor='lm')
++    ticks = []
++    for k in range(n):
++        sk.at(T0 + 0.5 + (dur - 0.8) * k / max(1, n))
++        ticks.append(score_add(sk, k, sk.t, y=y))
++    if note:
++        sk.at(note_t if note_t is not None else T0 + dur * 0.85)
++        _text(sk, 'never enforced', x1 - 30, y, size=C.SUB_MIN + 4, font='serif_i', anchor='rm', a=0.9)
++    if note_t is None or note_t <= T0 + dur:
++        _fit(sk, i0, T0, dur, stretch=False)
++    return dict(y=y, x0=SCORE_X0, gap=SCORE_GAP, ticks=ticks, band=band)
++
++
++def score_add(sk, k, t, y=SCORE_Y, dur=0.25):
++    """tick k (0-based) at time t: four upright strokes, the fifth strikes through them; groups spaced"""
++    g, r = divmod(k, 5)
++    xg = SCORE_X0 + g * (4 * SCORE_GAP * 0.5 + 70)
++    if r < 4:
++        x = xg + r * SCORE_GAP * 0.5
++        P = seg((x, y - 26), (x + 2, y + 26))
++    else:
++        x = xg + 1.5 * SCORE_GAP * 0.5
++        P = seg((xg - 12, y + 18), (xg + 3 * SCORE_GAP * 0.5 + 12, y - 18))
++    sk.items.append(('s', sk.wobble(P, 0.3), 3.0, 1.0, sk.layer, t, dur))
++    return x
++
++
++# =================================================================== maps: data (lon, lat), simplified by hand
++# The Mediterranean seen from the south: Libya > Egypt > Sinai > the Levant > Turkey, as one coast (west to east, then
++# north, then west along Turkey); closed far outside every view so the sea is one polygon.
++MED_COAST = [
++    (22.64, 32.77), (23.20, 32.35), (23.96, 32.08), (24.60, 31.98), (25.09, 31.76), (25.16, 31.57),
++    (25.92, 31.61), (26.60, 31.47), (27.24, 31.36), (27.95, 31.23), (28.45, 31.07), (28.95, 30.85), (29.45, 30.93),
++    (29.92, 31.20), (30.07, 31.32), (30.22, 31.36), (30.37, 31.47), (30.60, 31.52), (30.90, 31.58), (31.10, 31.60),
++    (31.45, 31.52), (31.70, 31.50), (31.84, 31.52), (31.95, 31.47), (32.05, 31.40), (32.30, 31.27), (32.60, 31.10),
++    (32.90, 31.10), (33.20, 31.15), (33.50, 31.12), (33.80, 31.13), (34.24, 31.30), (34.45, 31.50), (34.55, 31.67),
++    (34.76, 32.08), (34.85, 32.33), (34.89, 32.50), (34.96, 32.83), (35.04, 32.80), (35.07, 32.93), (35.10, 33.09),
++    (35.19, 33.27), (35.37, 33.56), (35.47, 33.90), (35.60, 33.98), (35.65, 34.12), (35.66, 34.26), (35.82, 34.45),
++    (35.97, 34.63), (35.88, 34.89), (35.93, 35.18), (35.78, 35.52), (35.85, 35.85), (35.93, 36.08), (36.17, 36.58),
++    (35.80, 36.75), (34.63, 36.80), (33.93, 36.37), (33.30, 36.15), (32.80, 36.02), (32.00, 36.54), (31.30, 36.80),
++    (30.70, 36.88), (30.30, 36.30), (29.60, 36.20), (28.90, 36.70), (27.50, 36.90),
++]
++MED_CLOSE = [(26.0, 38.0), (15.0, 38.0), (15.0, 32.9)]
++CYPRUS = [(34.59, 35.69), (34.10, 35.48), (33.70, 35.38), (33.32, 35.34), (32.93, 35.40), (32.90, 35.20), (32.62, 35.17),
++          (32.42, 35.04), (32.28, 35.08), (32.31, 34.95), (32.40, 34.75), (32.62, 34.66), (32.95, 34.66), (33.02, 34.56),
++          (33.15, 34.70), (33.60, 34.82), (33.64, 34.92), (34.08, 34.96), (33.95, 35.12), (34.00, 35.30), (34.35, 35.55)]
++CRETE = [(23.53, 35.28), (23.60, 35.60), (24.02, 35.52), (24.47, 35.37), (25.13, 35.34), (25.72, 35.30),
++         (26.31, 35.31), (26.30, 35.00), (25.74, 35.00), (24.75, 34.93), (24.00, 35.10), (23.55, 35.20)]
++# the Red Sea with the Gulfs of Suez and Aqaba: Egypt's coast south from Suez, across far south, the Saudi coast north to
++# Aqaba, the Gulf of Aqaba down its west (Sinai) side to Ras Muhammad, up the Gulf of Suez's east side to Suez
++RED_SEA = [
++    (32.55, 29.97), (32.40, 29.60), (32.60, 29.30), (32.75, 28.95), (33.20, 28.50), (33.55, 27.95), (33.83, 27.25),
++    (33.94, 26.75), (34.28, 26.10), (34.89, 25.07), (35.25, 24.45), (35.48, 23.95), (35.70, 23.20), (36.20, 22.00),
++    (39.00, 21.50), (38.50, 23.60), (38.06, 24.09), (37.27, 25.05), (36.45, 26.24), (35.69, 27.35), (35.20, 27.90),
++    (34.60, 27.95), (34.78, 28.60), (34.94, 29.29), (35.00, 29.53), (34.90, 29.49), (34.66, 29.03), (34.52, 28.50),
++    (34.33, 27.91), (34.25, 27.73), (33.95, 27.95), (33.61, 28.24), (33.10, 29.03), (32.70, 29.59), (32.62, 29.92),
++]
++# the Nile, Aswan (First Cataract) to the Delta apex, then the two branches; Nubia south of Aswan drawn thinner
++NILE_MAIN = [(32.89, 24.09), (32.95, 24.47), (32.87, 24.98), (32.55, 25.29), (32.60, 25.55), (32.64, 25.70),
++             (32.76, 25.91), (32.72, 26.16), (32.45, 26.12), (32.24, 26.05), (32.00, 26.23), (31.70, 26.56),
++             (31.50, 26.77), (31.25, 27.05), (31.18, 27.18), (30.97, 27.31), (30.84, 27.73), (30.75, 28.10),
++             (30.84, 28.65), (31.10, 29.07), (31.25, 29.50), (31.30, 29.85), (31.23, 30.05), (31.13, 30.19)]
++NILE_ROSETTA = [(31.13, 30.19), (31.02, 30.40), (30.95, 30.60), (30.82, 30.82), (30.77, 30.97), (30.65, 31.13),
++                (30.52, 31.28), (30.42, 31.40), (30.37, 31.47)]
++NILE_DAMIETTA = [(31.13, 30.19), (31.18, 30.47), (31.25, 30.72), (31.38, 31.04), (31.55, 31.25), (31.72, 31.33),
++                 (31.81, 31.42), (31.84, 31.52)]
++NILE_NUBIA = [(32.89, 24.09), (32.88, 23.80), (32.75, 23.40), (32.50, 22.90), (32.30, 22.40)]
++DELTA_FIELDS = [(31.13, 30.10), (30.70, 30.50), (30.35, 30.85), (30.10, 31.12), (30.07, 31.32), (30.37, 31.47),
++                (31.10, 31.60), (31.84, 31.52), (32.20, 31.30), (32.10, 30.90), (31.65, 30.45), (31.30, 30.15)]
++PLACES = {
++    'sais': (30.77, 30.97), 'buto': (30.73, 31.20), 'heliopolis': (31.31, 30.13), 'memphis': (31.25, 29.85),
++    'abydos': (31.92, 26.18), 'thebes': (32.64, 25.70), 'philae': (32.88, 24.02), 'aswan': (32.90, 24.09),
++    'byblos': (35.65, 34.12), 'tyre': (35.19, 33.27), 'tanitic': (32.05, 31.40), 'alexandria': (29.92, 31.20),
++    'cairo': (31.24, 30.04), 'apex': (31.13, 30.19),
++}
++# the chest's drift: out of the Tanitic mouth, along the coast of Sinai and Canaan, offshore, to Byblos
++DRIFT = [(32.05, 31.40), (32.30, 31.60), (32.90, 31.62), (33.50, 31.55), (34.10, 31.66), (34.42, 32.05), (34.62, 32.60),
++         (34.80, 33.05), (35.02, 33.45), (35.28, 33.85), (35.48, 34.08), (35.62, 34.12)]
++# fourteen towns (later 'tombs of Osiris' all over the land), from the Delta outward
++FOURTEEN = [(31.25, 30.91), (31.52, 30.96), (30.77, 30.97), (31.19, 30.47), (31.00, 30.33), (31.25, 29.85),
++            (30.94, 29.08), (30.80, 27.78), (31.18, 27.18), (31.75, 26.56), (31.92, 26.18), (32.64, 25.70),
++            (32.87, 24.98), (32.88, 24.02)]
++
++
++class _Proj:
++    """equirectangular (cos of the mid latitude), the lon range widened to fill the panel"""
++
++    def __init__(self, lonc, lat0, lat1, panel):
++        self.panel = panel
++        px0, py0, px1, py1 = panel
++        self.cl = math.cos(math.radians((lat0 + lat1) / 2))
++        self.k = (py1 - py0) / (lat1 - lat0)
++        self.lat1 = lat1
++        self.lonc = lonc
++        self.xc = (px0 + px1) / 2
++
++    def __call__(self, lon, lat):
++        return (self.xc + (lon - self.lonc) * self.cl * self.k, self.panel[1] + (self.lat1 - lat) * self.k)
++
++    def P(self, pts):
++        return np.array([self(a, b) for a, b in pts], float)
++
++
++VIEWS = {
++    'egypt': dict(lonc=31.6, lat0=23.3, lat1=32.9, panel=(400, 92, 1520, 988), title='Egypt'),
++    'emed': dict(lonc=31.2, lat0=29.6, lat1=36.1, panel=(150, 135, 1770, 945), title='The eastern Mediterranean'),
++}
++
++
++def _rough(P, rng, amt=0.9):
++    """a light hand tremor on a coast (screen px), keeps its shape"""
++    P = C._resample(P, 4.0)
++    n = len(P)
++    k = max(3, n // 5)
++    off = rng.normal(0, amt, (k, 2))
++    u = np.linspace(0, 1, n)
++    xs = np.linspace(0, 1, k)
++    return P + np.stack([np.interp(u, xs, off[:, 0]), np.interp(u, xs, off[:, 1])], 1)
++
++
++def _water_lines(water, land, panel, rng, sp=8.5, gap=6.0):
++    px0, py0, px1, py1 = panel
++    out = []
++    y = py0 + sp * 0.6
++    while y < py1 - 2:
++        wiv = C._land_intervals(water, y)
++        liv = C._land_intervals(land, y) if land else []
++        for a, b in wiv:
++            a, b = max(a, px0 + 3), min(b, px1 - 3)
++            segs = [(a + gap, b - gap)]
++            for la, lb in liv:
++                nxt = []
++                for sa, sb in segs:
++                    if lb + gap <= sa or la - gap >= sb:
++                        nxt.append((sa, sb))
++                        continue
++                    if la - gap > sa:
++                        nxt.append((sa, la - gap))
++                    if lb + gap < sb:
++                        nxt.append((lb + gap, sb))
++                segs = nxt
++            for sa, sb in segs:
++                xa = sa
++                while xa < sb - 6:
++                    xb = min(sb, xa + rng.uniform(70, 260))
++                    if xb - xa > 5:
++                        out.append(np.array([(xa, y + rng.normal(0, 0.3)), (xb, y + rng.normal(0, 0.3))]))
++                    xa = xb + rng.uniform(5, 16)
++        y += sp
++    return out
++
++
++def _clip(P, panel):
++    return C._clip_line_rect(np.asarray(P, float), panel)
++
++
++def _strip(P, hw):
++    """a band of half-width hw (px) along polyline P, as a polygon"""
++    P = C._resample(P, 6.0)
++    d = np.gradient(P, axis=0)
++    nrm = np.stack([-d[:, 1], d[:, 0]], 1) / (np.hypot(d[:, 0], d[:, 1])[:, None] + 1e-9)
++    return np.vstack([P + nrm * hw, (P - nrm * hw)[::-1]])
++
++
++# label specs per view: key, text, place key or (lon, lat), dx, dy (px from the point), anchor, caps, size, dot
++_LABELS = {
++    'egypt': [
++        ('delta', 'Delta', (31.12, 30.80), 0, 0, 'mm', False, 46, False),
++        ('buto', 'Buto (Chemmis)', 'buto', -26, -30, 'rm', True, 42, True),
++        ('sais', 'Sais', 'sais', -30, 26, 'rm', True, 42, True),
++        ('heliopolis', 'Heliopolis', 'heliopolis', 30, -22, 'lm', True, 42, True),
++        ('memphis', 'Memphis, Saqqara', 'memphis', -28, 26, 'rm', True, 42, True),
++        ('abydos', 'Abydos', 'abydos', -28, 0, 'rm', True, 42, True),
++        ('thebes', 'Thebes', 'thebes', 30, 0, 'lm', True, 42, True),
++        ('philae', 'Philae', 'philae', 28, 4, 'lm', True, 42, True),
++        ('nile', 'Nile', (30.62, 28.35), -18, 0, 'rm', False, 44, False),
++        ('med', 'Mediterranean Sea', (32.6, 32.45), 0, 0, 'mm', False, 44, False),
++        ('red', 'Red Sea', (35.55, 25.2), 0, 0, 'mm', False, 44, False),
++    ],
++    'emed': [
++        ('delta', 'Nile Delta', (30.55, 30.5), 0, 0, 'mm', True, 42, False),
++        ('egypt', 'Egypt', (28.3, 30.0), 0, 0, 'mm', True, 46, False),
++        ('byblos', 'Byblos', 'byblos', 30, 0, 'lm', True, 46, True),
++        ('tanitic', 'Tanitic mouth', 'tanitic', 22, 40, 'lm', False, 40, True),
++        ('cyprus', 'Cyprus', (33.15, 35.05), 0, 0, 'mm', True, 42, False),
++        ('med', 'Mediterranean Sea', (29.8, 33.4), 0, 0, 'mm', False, 48, False),
++    ],
++}
++
++
++def drift_line(sk, t0, dur, proj):
++    """the chest's drift, Tanitic mouth to Byblos: a dotted line in the accent (it is the chest on the water)"""
++    sk.at(t0)
++    P = smooth(*proj.P(DRIFT))
++    C._dotted(sk, P, red=True, dash=12, gap=9, w=3.2, dur=dur)
++    return P
++
++
++def fourteen_marks(sk, t0, dur, view='egypt', proj=None, n=14):
++    """fourteen small ink marks spreading from the Delta (nearest first): the dividing, stated, never shown"""
++    pr = proj or _Proj(**{k: v for k, v in VIEWS[view].items() if k != 'title'})
++    c = np.array(pr(*PLACES['apex'])) + (0, -40)
++    px0, py0, px1, py1 = pr.panel
++    pts = [np.array(pr(*q)) for q in FOURTEEN[:n]]
++    pts = [p for p in pts if px0 + 10 < p[0] < px1 - 10 and py0 + 10 < p[1] < py1 - 10]   # only those in view
++    order = sorted(range(len(pts)), key=lambda i: np.hypot(*(pts[i] - c)))
++    s = 1.0 if view == 'egypt' else 0.8
++    out = []
++    for j, i in enumerate(order):
++        x, y = pts[i]
++        t = t0 + dur * j / len(pts)
++        r = 7 * s
++        sk.items.append(('k', np.array([(x, y - r * 1.3), (x + r, y), (x, y + r * 1.3), (x - r, y)]), 1.0, sk.layer + 0.4,
++                         t, 0.15))
++        sk.items.append(('s', ell(x, y, r * 1.9, r * 1.9, 210, 12), 1.3, 0.8, sk.layer + 0.4, t + 0.05, 0.2))
++        out.append((x, y, t))
++    sk.t = t0 + dur
++    return out
++
++
++def map_card(sk, view='egypt', t0=0.0, dur=5.0, labels=True, drift=False, marks=0, border=True, seed=3,
++             marks_t0=None, marks_dur=None, drift_t0=None, drift_dur=None):
++    """an inked map in the lotus border: coasts, sea in thin horizontal strokes, desert sand wash, the Nile with
++    its olive-grey valley, labels on paper halos; optional blue drift line and fourteen marks"""
++    T0 = _t(sk, t0)
++    i0 = len(sk.items)
++    rng = np.random.default_rng(seed)
++    V = VIEWS[view]
++    pr = _Proj(V['lonc'], V['lat0'], V['lat1'], V['panel'])
++    panel = V['panel']
++    px0, py0, px1, py1 = panel
++    L = sk.layer
++    if border:
++        lotus_border(sk, CARD_RECT, T0, dur * 0.22)
++    sk.at(T0 + 0.05)
++    sk.add(_close(_rect(px0 - 7, py0 - 7, px1 + 7, py1 + 7)), w=1.1, a=0.8, wob=0.2, dur=dur * 0.1)
++    sk.add(_close(_rect(px0, py0, px1, py1)), w=1.8, a=0.95, wob=0.2, dur=dur * 0.1)
++    med = pr.P(MED_COAST + MED_CLOSE)
++    red = pr.P(RED_SEA)
++    isl = [pr.P(CYPRUS), pr.P(CRETE)]
++    # coasts first (big to small), then rivers
++    tc = T0 + min(dur * 0.12, 0.35)
++    t_coast = dur * 0.30
++    pieces = []
++    for P, w in ((pr.P(MED_COAST), 2.3), (red, 2.0), (isl[0], 2.0), (isl[1], 1.8)):
++        Q = np.vstack([P, P[:1]]) if len(P) < 40 else P     # islands and the Red Sea are closed rings
++        for S in _clip(_rough(Q, rng), panel):
++            pieces.append((S, w))
++    tot = sum(ink2.plen(S) for S, _ in pieces) or 1.0
++    t = tc
++    for S, w in pieces:
++        d = t_coast * ink2.plen(S) / tot
++        sk.items.append(('s', S, w, 0.95, L + 0.2, t, max(0.03, d)))
++        t += d * 0.92
++    tr = T0 + dur * 0.36
++    rivers = [(NILE_NUBIA, 1.4, 0.10), (NILE_MAIN, 2.3, 0.0), (NILE_ROSETTA, 1.8, 0.75), (NILE_DAMIETTA, 1.8, 0.75)]
++    t_riv = dur * 0.16
++    for R, w, f in rivers:
++        P = smooth(*pr.P(R)) if len(R) > 2 else pr.P(R)
++        if R is NILE_NUBIA:
++            P = P[::-1]
++        if R is NILE_MAIN:
++            P = P   # drawn from Aswan downstream to the fork
++        for S in _clip(P, panel):
++            sk.items.append(('s', sk.wobble(S, 0.3), w, 0.95, L + 0.2, tr + t_riv * f, t_riv * (0.75 if f == 0 else 0.25)))
++    # washes: land sand (the Red Sea occluded out of it), the valley strip and the Delta fields olive-grey
++    tw_ = T0 + dur * 0.45
++    land = np.vstack([med[:len(MED_COAST)], pr.P([(27.5, 45.0), (45.0, 45.0), (45.0, 10.0), (15.0, 10.0),
++                                                        (15.0, 32.8)])])
++    for P in [land] + isl:
++        Q = C._clip_poly_rect(P, panel)
++        if Q is not None:
++            sk.items.append(('w', Q, tuple(SAND), 0.42, L, tw_, dur * 0.2))
++    Q = C._clip_poly_rect(red, panel)
++    if Q is not None:
++        sk.items.append(('f', Q, 1.0, L + 0.1, tw_, 0.05))
++    hw = 9 if view == 'egypt' else 6
++    for poly_ in (_strip(pr.P(NILE_MAIN), hw), pr.P(DELTA_FIELDS)):
++        Q = C._clip_poly_rect(poly_, panel)
++        if Q is not None:
++            sk.items.append(('w', Q, tuple(OLIVE), 0.42, L + 0.15, tw_ + dur * 0.04, dur * 0.2))
++    # sea strokes
++    ts = T0 + dur * 0.5
++    lines = _water_lines([med, red], isl, panel, rng)
++    td = dur * 0.24
++    for Q in lines:
++        f = (Q[0][1] - py0) / max(1, py1 - py0)
++        sk.items.append(('s', sk.wobble(Q, 0.25), 0.9, 0.34, L + 0.2, ts + td * f, 0.12))
++    pts = {k: pr(*v) for k, v in PLACES.items()}
++    # labels
++    tl_ = T0 + dur * 0.74
++    sk.at(tl_)
++    sk.on(L + 1)
++    C._MAPCTX['safe'], C._MAPCTX['avoid'], C._MAPCTX['boxes'] = (1.0, 960, 540), (), []
++    if labels:
++        keys = None if labels is True else set(labels)
++        for key, txt, where, dx, dy, anc, caps, sz, dot in _LABELS[view]:
++            if keys is not None and key not in keys:
++                continue
++            x, y = pts[where] if isinstance(where, str) else pr(*where)
++            if dot:
++                C._dot(sk, x, y, r=5)
++            C._mlabel(sk, txt, x + dx, y + dy, size=sz, caps=caps, anchor=anc, a=0.95,
++                      track=(2 if not caps else None))
++    # cartouche, top left inside the panel, with the blue rule
++    sk.at(T0 + dur * 0.88)
++    title = V['title']
++    cw_ = tw(title.upper(), C.LBL_MIN, 'serif', C.LBL_MIN * 0.16)
++    bx0, by0 = px0 + 8, py0 + 8
++    sk.occ(_rect(bx0, by0, px0 + 60 + cw_, py0 + 92), dur=0.2)
++    sk.add(poly((px0 + 8, py0 + 92), (px0 + 60 + cw_, py0 + 92), (px0 + 60 + cw_, py0 + 8)), w=1.3, a=0.85,
++           wob=0.1, dur=0.2)
++    label(sk, title, bx0 + 22, by0 + 36, size=C.LBL_MIN, anchor='lm')
++    blue_rule(sk, bx0 + 58, by0 + 68, w=70, dur=0.25, lw=2.6)
++    C._MAPCTX['safe'], C._MAPCTX['avoid'], C._MAPCTX['boxes'] = None, (), None
++    sk.on(L)
++    _fit(sk, i0, T0, dur, stretch=False)
++    dr, mk = None, []
++    if drift:
++        sk.on(L + 0.6)
++        a0 = drift_t0 if drift_t0 is not None else T0 + dur * 0.8
++        dr = drift_line(sk, a0, drift_dur if drift_dur is not None else max(0.6, dur * 0.2), pr)
++        sk.on(L)
++    if marks:
++        m0 = marks_t0 if marks_t0 is not None else T0 + dur * 0.8
++        mk = fourteen_marks(sk, m0, marks_dur if marks_dur is not None else max(0.8, dur * 0.2), view, pr, n=marks)
++    if not (drift_t0 or marks_t0):
++        _fit(sk, i0, T0, dur, stretch=False)
++    return dict(proj=pr, panel=panel, pts=pts, drift=dr, marks=mk, times=dict(coast=tc, rivers=tr, sea=ts, labels=tl_))
++
++
++# =================================================================== timelines
++TL_Y = 560
++TL_X0, TL_X1 = 160, 3900
++TL_K = 1.2      # px per year
++
++
++def TL_X(year):
++    """world x of a year (BCE negative) on the history timeline"""
++    return 300 + (year + 2400) * TL_K
++
++
++TL_MARKS = [   # key, year, name, date
++    ('pt', -2350, 'Pyramid Texts', 'c. 2350 BCE'),
++    ('abydos', -1850, 'Abydos festival', 'c. 1850 BCE'),
++    ('hymn', -1400, 'Hymn to Osiris', 'c. 1400 BCE'),
++    ('ani', -1250, 'Book of the Dead of Ani', 'c. 1250 BCE'),
++    ('cb', -1147, 'Chester Beatty papyrus', 'c. 1147 BCE'),
++    ('shabaka', -710, 'Shabaka Stone', 'c. 710 BCE'),
++    ('hdt', -430, 'Herodotus', 'c. 430 BCE'),
++    ('plu', 100, 'Plutarch', 'c. 100 CE'),
++    ('philae', 537, 'Philae closes', 'c. 537 CE'),
++]
++
++
++def _tl_layout(y=TL_Y, ns=48, ds=40):
++    """label boxes: alternate above / below; a label steps to a farther tier when it would touch a neighbour"""
++    placed = {'up': [], 'down': []}
++    out = {}
++    for k, (key, yr, name, date) in enumerate(TL_MARKS):
++        x = TL_X(yr)
++        side = 'up' if k % 2 == 0 else 'down'
++        wd = max(tw(name, ns), tw(date, ds, 'serif_i')) + 30
++        for tier in range(4):
++            off = 120 + tier * 130
++            cy = y - off if side == 'up' else y + off
++            b = (x - wd / 2, cy - 50, x + wd / 2, cy + 50)
++            if not any(b[0] < q[2] and q[0] < b[2] and b[1] < q[3] and q[1] < b[3] for q in placed[side]):
++                break
++        placed[side].append(b)
++        out[key] = (x, cy, side, b)
++    return out
++
++
++def tl_mark(sk, key, t0=None, dur=0.6, y=TL_Y, lay=None):
++    """one dated mark: a tick and dot on the line, a leader, the name and date"""
++    T0 = _t(sk, t0)
++    lay = lay or _tl_layout(y)
++    x, cy, side, b = lay[key]
++    _, yr, name, date = [m for m in TL_MARKS if m[0] == key][0]
++    sk.add(seg((x, y - 16), (x, y + 16)), w=2.6, dur=0.08)
++    C._dot(sk, x, y, r=5, ring=False)
++    s = -1 if side == 'up' else 1
++    y_name = cy - 18 if side == 'up' else cy - 18
++    y_lead_end = (b[3] + 4) if side == 'up' else (b[1] - 4)
++    sk.add(seg((x, y + s * 22), (x, y_lead_end)), w=1.2, a=0.7, dur=0.12)
++    _text(sk, name, x, y_name, size=48, dur=0.25)
++    _text(sk, date, x, y_name + 52, size=40, font='serif_i', a=0.9)
++    sk.t = T0 + dur
++    return dict(x=x, box=b)
++
++
++STORY = [('reign', 'reign'), ('chest', 'chest'), ('kite', 'search'), ('child', 'child'),
++         ('balance', 'trial'), ('feather', 'judge')]
++
++
++def story_emblem(sk, kind, x, y, s=1.0, w=2.4):
++    """small ink emblems standing on (x, y): crook and flail, chest, kite, child, balance, feather"""
++    def P(*pts):
++        return np.array([(x + px * s, y + py * s) for px, py in pts], float)
++    if kind == 'reign':
++        sk.add(P(*[(-22 + 6 * math.sin(i / 9 * 0.0), 0 - i * 10) for i in range(10)]), w=w)
++        sk.add(smooth(*P((-22, -90), (-22, -104), (-12, -114), (0, -108), (2, -96))), w=w)
++        sk.add(seg(P((22, 0))[0], P((22, -94))[0]), w=w)
++        for dx in (-10, 0, 10):
++            sk.add(smooth(*P((22, -94), (36, -96), (44 + dx * 0.5, -84), (46 + dx, -58))), w=w * 0.75)
++    elif kind == 'chest':
++        sk.add(_close(P((-60, -6), (60, -6), (54, -48), (-54, -48))), w=w)
++        sk.add(smooth(*P((-58, -48), (-30, -64), (30, -64), (58, -48))), w=w)
++        sk.add(seg(P((-48, -20))[0], P((48, -20))[0]), w=w * 0.5, a=0.7)
++    elif kind == 'kite':
++        sk.add(smooth(*P((-70, -60), (-40, -80), (-12, -64), (0, -56))), w=w)
++        sk.add(smooth(*P((70, -60), (40, -80), (12, -64), (0, -56))), w=w)
++        sk.add(smooth(*P((-10, -60), (0, -48), (10, -60))), w=w)
++        sk.add(poly(*P((-6, -50), (0, -24), (6, -50))), w=w * 0.8)
++        sk.add(poly(*P((-4, -62), (0, -70), (4, -62))), w=w * 0.8)
++    elif kind == 'child':
++        sk.add(ell(x, y - 74 * s, 14 * s, 14 * s), w=w)
++        sk.add(smooth(*P((10, -84), (20, -76), (18, -62), (22, -52))), w=w * 0.8)   # the side-lock
++        sk.add(smooth(*P((-6, -60), (-18, -30), (-14, 0))), w=w)
++        sk.add(smooth(*P((6, -60), (18, -30), (14, 0))), w=w)
++        sk.add(smooth(*P((-2, -60), (-12, -66), (-14, -74))), w=w * 0.8)   # finger to the lips
++    elif kind == 'balance':
++        sk.add(seg(P((0, 0))[0], P((0, -96))[0]), w=w)
++        sk.add(seg(P((-26, 0))[0], P((26, 0))[0]), w=w)
++        sk.add(seg(P((-56, -90))[0], P((56, -90))[0]), w=w)
++        for sx in (-56, 56):
++            sk.add(poly(*P((sx - 18, -46), (sx, -90), (sx + 18, -46))), w=w * 0.6, a=0.8)
++            sk.add(arc(x + sx * s, y - 46 * s, 20 * s, 9 * s, 0, 180), w=w)
++    elif kind == 'feather':
++        sk.add(smooth(*P((0, 0), (2, -40), (6, -80), (18, -104))), w=w)
++        sk.add(smooth(*P((-2, -6), (-16, -40), (-14, -80), (2, -100), (18, -104))), w=w)
++        for k in range(5):
++            yy = -20 - k * 16
++            sk.add(seg(P((-12 + k * 0.5, yy))[0], P((3, yy - 6))[0]), w=w * 0.45, a=0.6)
++
++
++def timeline(sk, form='history', t0=0.0, dur=6.0, keys=None, y=TL_Y):
++    """history: the long line with dated marks (the camera travels); story: six emblem marks in one frame"""
++    T0 = _t(sk, t0)
++    i0 = len(sk.items)
++    if form == 'story':
++        xs = np.linspace(280, 1640, 6)
++        sk.at(T0)
++        sk.add(seg((160, y), (1760, y)), w=3.0, dur=dur * 0.2)
++        out = {}
++        for k, ((kind, name), x) in enumerate(zip(STORY, xs)):
++            sk.at(T0 + dur * (0.15 + 0.75 * k / 6))
++            sk.add(seg((x, y - 14), (x, y + 14)), w=2.6, dur=0.08)
++            story_emblem(sk, kind, x, y - 34, s=1.5)
++            label(sk, name, x, y + 70, size=46)
++            out[kind] = x
++        _fit(sk, i0, T0, dur, stretch=False)
++        return dict(x=out, y=y, world_w=1920)
++    lay = _tl_layout(y)
++    sk.at(T0)
++    tl_dur = dur * 0.85
++    x0, x1 = TL_X0, TL_X1
++    sk.items.append(('s', sk.wobble(seg((x0, y), (x1, y)), 0.3), 3.0, 1.0, sk.layer, T0, tl_dur))
++    # the turn of the era: BCE | CE
++    xe = TL_X(0)
++    te = T0 + tl_dur * (xe - x0) / (x1 - x0)
++    sk.items.append(('s', seg((xe, y - 26), (xe, y + 26)), 1.6, 0.8, sk.layer, te, 0.1))
++    sk.at(te)
++    _text(sk, 'BCE', xe - 16, y + 52, size=36, font='serif_i', anchor='rm', a=0.8)
++    _text(sk, 'CE', xe + 16, y + 52, size=36, font='serif_i', anchor='lm', a=0.8)
++    out, boxes = {}, {}
++    for key, yr, name, date in TL_MARKS:
++        if keys is not None and key not in keys:
++            continue
++        x = TL_X(yr)
++        tm = T0 + tl_dur * (x - x0) / (x1 - x0)
++        r = tl_mark(sk, key, tm, dur=0.5, y=y, lay=lay)
++        out[key], boxes[key] = x, r['box']
++    _fit(sk, i0, T0, dur, stretch=False)
++    return dict(x=out, y=y, labels=boxes, world_w=TL_X1 + 160)
+diff --git a/films/osiris/src/demo_cards_eg.py b/films/osiris/src/demo_cards_eg.py
+new file mode 100644
+index 0000000..09a13c9
+--- /dev/null
++++ b/films/osiris/src/demo_cards_eg.py
+@@ -0,0 +1,185 @@
++"""Contact sheets for cards_eg.py (film 3, Isis and Osiris) -> $KIT_OUT_DIR (default /tmp/kit/cards_eg)
++python3 demo_cards_eg.py [sheet ...]   (no args: all sheets; prints layout issues and the busiest frames' render time)"""
++import os, sys, time
++import numpy as np
++OUT = os.environ.get('KIT_OUT_DIR', '/tmp/kit/cards_eg')
++os.environ['KIT_OUT_DIR'] = OUT          # demo_cards makes its OUT at import
++import ink2
++from ink2 import Sketch, at_time, render_items, compose, to_image
++import demo_cards as D
++import cards_eg as E
++from pal import OLIVE, UMBERW
++
++os.makedirs(OUT, exist_ok=True)
++D.OUT = OUT
++TIMES = []
++
++
++def frame(sk, u=None, cam=(1.0, 960, 540), name=''):
++    u = sk.end() + 0.01 if u is None else u
++    its = at_time(sk.items, u)
++    t0 = time.time()
++    R = render_items(its, cam)
++    img = compose(*R, night=0.0)
++    TIMES.append((time.time() - t0, len(its), name))
++    return to_image(img)
++
++
++def check(name, sk, tag=False):
++    iss = E.layout_issues(sk, tag=tag)
++    for s in iss:
++        print('  LAYOUT', name, s)
++
++
++def sheet(name, tiles, cols=2):
++    D.sheet(name, tiles, cols=cols)
++
++
++def mids(tiles, name, sk, us):
++    for u in us:
++        tiles.append((f'{name} at {u:.1f} s', frame(sk, u, name=name)))
++
++
++def s01():
++    t = []
++    for num in ('I', 'III', 'V'):
++        sk = Sketch(3)
++        E.chapter_card(sk, num, E.CHAPTERS[num], t0=0, dur=2.8)
++        check('chapter ' + num, sk)
++        t.append((f'chapter_card {num}', frame(sk, name='chapter')))
++    sk = Sketch(4)
++    E.chapter_card(sk, 'II', E.CHAPTERS['II'], t0=0, dur=2.8)
++    mids(t, 'chapter II', sk, (0.4, 1.0, 1.9))
++    sk = Sketch(4)
++    E.chapter_card(sk, 'VI', E.CHAPTERS['VI'], t0=0.1, dur=1.9, border_pre=True)
++    mids(t, 'chapter VI border_pre', sk, (0.05, 1.0))
++    sheet('01_chapters', t)
++
++
++def s02():
++    t = []
++    for key in ('Q1', 'Q2', 'Q14', 'Q19', 'Q24', 'Q26'):
++        sk = Sketch(5)
++        E.quote_from_key(sk, key, 0, 4.0, highlight='drowned' if key == 'Q18' else None)
++        check('quote ' + key, sk)
++        t.append((f'quote_card {key}', frame(sk, name='quote')))
++    sk = Sketch(5)
++    E.quote_from_key(sk, 'Q18', 0, 4.0, highlight='drowned')
++    mids(t, 'quote Q18 (highlight)', sk, (1.0, 2.2, 4.1))
++    sheet('02_quotes', t)
++
++
++def s03():
++    t = []
++    for k in E.TAGS:
++        sk = Sketch(6)
++        D.backdrop(sk)
++        r = E.ink_tag(sk, k, t0=0.5)
++        check('tag ' + k, sk, tag=True)
++        t.append((f'ink_tag {k} (size {r["size"]}, w {r["box"][2] - r["box"][0]:.0f})', frame(sk, name='tag')))
++    sk = Sketch(6)
++    D.backdrop(sk)
++    E.ink_tag(sk, 'CB', t0=0.5)
++    t.append(('ink_tag CB at 0.55 s (mid: whole, fading in)', frame(sk, 0.56, name='tag')))
++    sk = Sketch(6)
++    D.backdrop(sk)
++    E.ink_tag(sk, 'PT', t0=0.2)
++    E.score_strip(sk, 0.3, 2.0, n=7, note=True)
++    check('tag+score', sk, tag=True)
++    t.append(('ink_tag PT + score_strip n=7, note', frame(sk, name='score')))
++    sk = Sketch(6)
++    D.backdrop(sk)
++    E.score_strip(sk, 0.0, 1.0, n=0)
++    for k in range(3):
++        E.score_add(sk, k, 1.2 + k * 0.5)
++    mids(t, 'score_strip then score_add x3', sk, (1.0, 1.8, 3.0))
++    sheet('03_tag_score', t)
++
++
++def s04():
++    t = []
++    sk = Sketch(7)
++    r = E.map_card(sk, 'egypt', 0, 5.0)
++    check('map egypt', sk)
++    t.append(('map egypt', frame(sk, name='map egypt')))
++    mids(t, 'map egypt', sk, (1.2, 2.6))
++    sk = Sketch(7)
++    E.map_card(sk, 'egypt', 0, 5.0, marks=14, marks_t0=5.2, marks_dur=2.0)
++    t.append(('map egypt + fourteen marks (mid)', frame(sk, 6.1, name='map egypt marks')))
++    t.append(('map egypt + fourteen marks', frame(sk, name='map egypt marks')))
++    sk = Sketch(8)
++    E.map_card(sk, 'emed', 0, 5.0)
++    check('map emed', sk)
++    t.append(('map emed', frame(sk, name='map emed')))
++    sk = Sketch(8)
++    E.map_card(sk, 'emed', 0, 5.0, drift=True, drift_t0=5.2, drift_dur=2.5)
++    t.append(('map emed drift (mid)', frame(sk, 6.4, name='map emed drift')))
++    t.append(('map emed drift', frame(sk, name='map emed drift')))
++    sk = Sketch(8)
++    E.map_card(sk, 'emed', 0, 5.0, marks=14)
++    t.append(('map emed marks=14', frame(sk, name='map emed marks')))
++    t.append(('map emed zoom 2.2 on the Delta', frame(sk, cam=(2.2, 870, 640), name='map zoom')))
++    sheet('04_maps', t)
++
++
++def s05():
++    t = []
++    sk = Sketch(9)
++    r = E.timeline(sk, 'history', 0, 8.0)
++    check('history', sk)
++    for cx in (700, 1700, 2900):
++        t.append((f'history timeline, camera x={cx}', frame(sk, cam=(1.0, cx, 540), name='history')))
++    t.append(('history whole (zoom 0.5)', frame(sk, cam=(0.5, 1960, 540), name='history')))
++    t.append(('history mid 3.5 s (zoom 0.5)', frame(sk, 3.5, cam=(0.5, 1960, 540), name='history')))
++    sk = Sketch(9)
++    E.timeline(sk, 'story', 0, 5.0)
++    check('story', sk)
++    t.append(('story timeline', frame(sk, name='story')))
++    mids(t, 'story', sk, (2.0,))
++    sk = Sketch(10)
++    E.family_tree(sk, 0, 5.0)
++    check('tree', sk)
++    t.append(('family_tree', frame(sk, name='tree')))
++    mids(t, 'family_tree', sk, (1.5, 3.0))
++    sheet('05_timelines_tree', t)
++
++
++def s06():
++    t = []
++    for kind in ('death', 'pieces', 'eye', 'leftout'):
++        sk = Sketch(11)
++        E.versions_table(sk, kind, 0, 5.0)
++        check('table ' + kind, sk)
++        t.append((f'versions_table {kind}', frame(sk, name='table')))
++    sk = Sketch(11)
++    E.versions_table(sk, 'death', 0, 2.0, row_times=[2.5, 5.0, 8.0])
++    mids(t, 'table death row_times 2.5/5/8', sk, (3.0, 6.0))
++    sk = Sketch(11)
++    E.versions_table(sk, 'pieces', 0, 5.0, rows_revealed=1)
++    t.append(('versions_table pieces rows_revealed=1', frame(sk, name='table')))
++    sk = Sketch(12)
++    E.word_card(sk, 0, 3.0)
++    check('word', sk)
++    t.append(('word_card', frame(sk, name='word')))
++    mids(t, 'word_card', sk, (1.2,))
++    sk = Sketch(12)
++    E.crosslink_card(sk, 0, 3.0)
++    check('crosslink', sk)
++    t.append(('crosslink_card', frame(sk, name='crosslink')))
++    sk = Sketch(12)
++    E.lotus_border(sk, t0=0, dur=1.6)
++    t.append(('lotus_border at 0.3 s', frame(sk, 0.3, name='border')))
++    t.append(('lotus_border bud (zoom 4)', frame(sk, cam=(4.0, 200, 930), name='border')))
++    sheet('06_tables_words', t)
++
++
++SHEETS = dict(chapters=s01, quotes=s02, tags=s03, maps=s04, timelines=s05, tables=s06)
++
++if __name__ == '__main__':
++    names = sys.argv[1:] or list(SHEETS)
++    for n in names:
++        SHEETS[n]()
++    TIMES.sort(reverse=True)
++    print('busiest frames (render_items + compose, one core):')
++    for dt, n, nm in TIMES[:6]:
++        print('  %.2f s  %5d items  %s' % (dt, n, nm))
+diff --git a/films/osiris/src/demo_wall.py b/films/osiris/src/demo_wall.py
+new file mode 100644
+index 0000000..47289b9
+--- /dev/null
++++ b/films/osiris/src/demo_wall.py
+@@ -0,0 +1,183 @@
++"""Contact sheets for wall.py (film 3, Isis and Osiris: the wall S1, the papyrus skin S9 / S11)
++-> os.environ.get('KIT_OUT_DIR', '/tmp/kit/wall')
++python3 demo_wall.py [sheet ...]     sheets: walls middraw figures papyrus phone tribunal duat (no args: all);
++prints the render time of every frame (s/frame on one core)."""
++import os, sys, time
++import numpy as np
++from PIL import Image, ImageDraw
++from ink2 import Sketch, at_time, render_items, compose, to_image
++import wall as Wl
++
++OUT = os.environ.get('KIT_OUT_DIR', '/tmp/kit/wall')
++os.makedirs(OUT, exist_ok=True)
++TIMES = []
++
++
++def frame(sk, u=None, cam=(1.0, 960, 540), dyn=None, night=0.0):
++    u = sk.end() + 0.01 if u is None else u
++    t = time.time()
++    its = at_time(sk.items, u) + (list(dyn(u)) if dyn else [])
++    D, WF, R, LT = render_items(its, cam)
++    im = to_image(compose(D, WF, R, LT, night=night))
++    TIMES.append(time.time() - t)
++    return im
++
++
++def sheet(name, tiles, cols=2, tw=960):
++    th = tw * 9 // 16
++    rows = (len(tiles) + cols - 1) // cols
++    im = Image.new('RGB', (cols * tw + (cols + 1) * 8, rows * (th + 30) + 8), (60, 50, 44))
++    d = ImageDraw.Draw(im)
++    for k, (title, img) in enumerate(tiles):
++        r, c = divmod(k, cols)
++        x, y = 8 + c * (tw + 8), 8 + r * (th + 30)
++        im.paste(img.resize((tw, th), Image.LANCZOS), (x, y + 22))
++        d.text((x + 4, y + 4), title, fill=(240, 230, 210))
++    p = os.path.join(OUT, name + '.jpg')
++    im.save(p, quality=85, optimize=True)
++    print('wrote', p, im.size)
++
++
++def walls():
++    t = []
++    for v in ('empty', 'king', 'kites', 'nedyt', 'trial', 'offering'):
++        sk = Sketch(1)
++        Wl.wall(sk, v, 0, 5)
++        t.append((f"wall '{v}' (final)", frame(sk)))
++    sheet('01_walls', t)
++
++
++def middraw():
++    t = []
++    for u in (0.6, 1.6, 2.6, 3.6):
++        sk = Sketch(1)
++        Wl.empty_register(sk, 0, 5)
++        t.append((f'empty_register at {u} s of 5', frame(sk, u)))
++    sk = Sketch(2)
++    Wl.wall(sk, 'trial', 0, 5)
++    t.append(('trial at 2.8 s', frame(sk, 2.8)))
++    sk = Sketch(2)
++    Wl.wall(sk, 'kites', 0, 5)
++    t.append(('kites: 2x push-in on the bier', frame(sk, cam=(2.0, 960, 800))))
++    sheet('02_wall_middraw', t)
++
++
++def catalogue(H=310):
++    """every figure kind in a row of registers (base y 420 and 960)"""
++    A = [Wl.eg_figure(150, 420, H, 1, 'human', 'atef', 'm', 'stand', beard=True, hold='crook_flail'),
++         Wl.eg_figure(400, 420, H, 1, 'human', 'isis', 'f', 'adore'),
++         Wl.eg_figure(640, 420, H, 1, 'set', None, 'm', 'argue'),
++         Wl.eg_figure(890, 420, H, 1, 'falcon', 'double', 'm', 'staff', hold='staff'),
++         Wl.eg_figure(1130, 420, H, 1, 'jackal', None, 'm', 'offer'),
++         Wl.eg_figure(1370, 420, H, 1, 'ibis', None, 'm', 'write', hold='palette'),
++         Wl.eg_figure(1620, 420, H, 1, 'ra', None, 'm', 'staff', hold='staff'),
++         Wl.eg_figure(1820, 420, H, -1, 'human', 'nephthys', 'f', 'mourn')]
++    B = [Wl.mummy(130, 960, H, 1, plinth=True),
++         Wl.mummy(330, 960, H, 1, seated=True),
++         Wl.eg_figure(560, 960, H, 1, 'human', 'hathor', 'f', 'stand', seat='throne'),
++         Wl.eg_figure(780, 960, H, -1, 'set', None, 'm', 'bound', seat='kneel'),
++         Wl.kite(1010, 800, 170, 1),
++         Wl.bier(1300, 960, 330, 1), Wl.mummy(1300, 960 - 0.24 * 330 - 1, 270, 1, lying=True, crown=None),
++         Wl.judge(1530, 960, 200), Wl.scale_fig(1700, 960, 240)]
++    return A, B
++
++
++def figures():
++    t = []
++    A, B = catalogue()
++    sk = Sketch(3)
++    Wl.wall_slab(sk, (20, 20, 1900, 1060), 0, 0.5)
++    Wl.registers(sk, (20, 20, 1900, 1060), 2, 0.5, 0.3, ys=[40, 420, 960])
++    Wl.sink(sk, A + B, 1.0, 4.0)
++    t.append(('wall: the figure kit cut in sunk relief', frame(sk)))
++    t.append(('wall: 2.2x on Set, falcon, jackal, ibis heads', frame(sk, cam=(2.2, 1000, 150))))
++    sk = Sketch(4)
++    Wl.papyrus_ground(sk, 10, 1910, 20, 1060, 0, 0.8)
++    Wl.paint(sk, A + B, 1.0, 4.0)
++    t.append(('papyrus: the figure kit painted flat', frame(sk)))
++    t.append(('papyrus: 2.2x on the heads', frame(sk, cam=(2.2, 1000, 150))))
++    t.append(('papyrus: mid-draw 2.4 s', frame(sk, 2.4)))
++    t.append(('papyrus: 2x lower row (mummy, kite, bier, judge, scale)', frame(sk, cam=(1.9, 1200, 820))))
++    sheet('03_figures', t)
++
++
++def phone():
++    """PHONE TEST: the kit at 1/4 scale (animal heads ~48 px high at full size -> 12 px here)"""
++    A, B = catalogue()
++    tiles = []
++    for nm, draw in (('wall', lambda sk: (Wl.wall_slab(sk, (20, 20, 1900, 1060), 0, 0.5), Wl.sink(sk, A + B, 1, 3))),
++                     ('papyrus', lambda sk: (Wl.papyrus_ground(sk, 10, 1910, 20, 1060, 0, 0.8),
++                                             Wl.paint(sk, A + B, 1, 3)))):
++        sk = Sketch(5)
++        draw(sk)
++        im = frame(sk).resize((480, 270), Image.LANCZOS)
++        tiles.append(im)
++    for v in ('empty', 'trial'):
++        sk = Sketch(1)
++        Wl.wall(sk, v, 0, 5)
++        tiles.append(frame(sk).resize((480, 270), Image.LANCZOS))
++    sk = Sketch(1)
++    an = Wl.tribunal(sk, 'bench', 0, 6)
++    tiles.append(frame(sk, cam=(1.0, an['cam_path'][2][0], 540)).resize((480, 270), Image.LANCZOS))
++    sk = Sketch(1)
++    an = Wl.duat(sk, 'hall', 0, 6)
++    tiles.append(frame(sk, cam=(1.0, an['scale'][0], 560)).resize((480, 270), Image.LANCZOS))
++    S = Image.new('RGB', (2 * 480 + 24, 3 * 300 + 8), (60, 50, 44))
++    for k, im in enumerate(tiles):
++        S.paste(im, (8 + (k % 2) * 488, 8 + (k // 2) * 300))
++    p = os.path.join(OUT, '04_phone_test.jpg')
++    S.save(p, quality=85)
++    print('wrote', p)
++
++
++def tribunal():
++    t = []
++    sk = Sketch(1)
++    an = Wl.tribunal(sk, 'bench', 0, 6)
++    t.append(('tribunal bench, whole strip (zoom 0.55)', frame(sk, cam=(0.55, 1700, 540))))
++    t.append(('mid-draw 2.5 s', frame(sk, 2.5, cam=(0.55, 1700, 540))))
++    t.append(('1:1 the bench of nine', frame(sk, cam=(1.0, an['cam_path'][1][0], 540))))
++    t.append(('1:1 Ra and the litigants', frame(sk, cam=(1.0, an['cam_path'][3][0], 540))))
++    sk = Sketch(1)
++    an = Wl.tribunal(sk, 'bench', 0, 6, litigants=False)
++    B = an['builders']
++    dyn = lambda u: (Wl.puppet(B['horus'], 20, 'argue+nod', 0.0, 1.4)(u) + Wl.puppet(B['set'], 30, 'argue+lean', 0.3,
++                     1.2)(u) + Wl.puppet(B['isis'], 40, 'walk', 0.0, 1.0, amp=60)(u)
++                     + Wl.puppet(B['god3'], 50, 'rise', 0.0, 2.0)(u) + Wl.puppet(B['thoth'], 60, 'turn', 1.0)(u))
++    cx = an['cam_path'][3][0]
++    for u in (6.3, 6.8, 7.6):
++        t.append((f'puppets (argue+nod, argue+lean, walk, rise, turn) u={u}', frame(sk, u, cam=(0.8, cx - 300, 540),
++                                                                                 dyn=lambda q: dyn(q - 6.0))))
++    sk = Sketch(2)
++    an = Wl.tribunal(sk, 'island', 0, 6)
++    t.append(('island and ferry, whole (zoom 0.55)', frame(sk, cam=(0.55, 1700, 540))))
++    t.append(('1:1 the ferry', frame(sk, cam=(1.0, an['cam_path'][0][0] + 200, 540))))
++    t.append(('1:1 the island pavilion', frame(sk, cam=(1.0, an['cam_path'][2][0], 540))))
++    sheet('05_tribunal', t)
++
++
++def duat():
++    t = []
++    sk = Sketch(1)
++    an = Wl.duat(sk, 'hall', 0, 6)
++    t.append(('duat hall, whole (zoom 0.52)', frame(sk, cam=(0.52, 1800, 540))))
++    t.append(('mid-draw 3.0 s', frame(sk, 3.0, cam=(0.52, 1800, 540))))
++    t.append(('1:1 Horus leads Ani', frame(sk, cam=(1.0, 900, 560))))
++    t.append(('1:1 the scale, Anubis, Thoth', frame(sk, cam=(1.0, an['scale'][0] + 100, 560))))
++    t.append(('1:1 the kiosk throne', frame(sk, cam=(1.0, an['kiosk'][0], 560))))
++    sk = Sketch(2)
++    an = Wl.duat(sk, 'judges', 0, 5, y0=390)
++    for u in (1.8, 3.2, 5.1):
++        t.append((f"variant 'judges' at {u} s (inking left to right)", frame(sk, u, cam=(0.52, 1800, 540))))
++    sk = Sketch(3)
++    an = Wl.duat(sk, 'throne', 0, 5, width=1900, x0=10)
++    t.append(("variant 'throne'", frame(sk)))
++    sheet('06_duat', t)
++
++
++ALL = dict(walls=walls, middraw=middraw, figures=figures, phone=phone, tribunal=tribunal, duat=duat)
++if __name__ == '__main__':
++    for k in (sys.argv[1:] or ALL):
++        ALL[k]()
++    if TIMES:
++        print(f'{len(TIMES)} frames: mean {np.mean(TIMES):.2f} s, max {max(TIMES):.2f} s per frame (one core)')
+diff --git a/films/osiris/src/wall.py b/films/osiris/src/wall.py
+new file mode 100644
+index 0000000..4e4197b
+--- /dev/null
++++ b/films/osiris/src/wall.py
+@@ -0,0 +1,1311 @@
++"""Myths in Ink, film 3 (Isis and Osiris): THE WALL (sunk relief on limestone, set S1) and THE PAPYRUS skin (S9, S11).
++
++Who is speaking (design 4): Egyptian sources are drawn as the WALL (Pyramid Texts, the Hymn), the Contendings
++(Papyrus Chester Beatty I) as the painted PAPYRUS strip, the Book of the Dead as the same papyrus, neater, umber.
++Nothing false is written: text columns are ruled and EMPTY or hold plain short dashes. The only signs drawn are
++objects (the Maat feather on the scale, the judges' feathers).
++
++One figure kit serves both skins (strict Egyptian convention: head and legs in profile, shoulders frontal, soft
++curved arms, every figure on a ruled baseline drawn first). A figure is a dict {'parts': [(poly, group, role, tag)],
++'details': [Nx2], anchors...}; the wall CUTS it (sink), the papyrus PAINTS it (paint / puppet).
++
++Public API ----------------------------------------------------------------------------------------------------------
++Figures (pure geometry; x = the figure's centre line, yb = its baseline (feet / seat base), H = standing height to the
++crown of the head; face +1 right / -1 left; z = depth group, give overlapping figures groups 10 apart):
++  eg_figure(x, yb, H, face=1, head='human', crown=None, sex='m', pose='stand', seat=None, stride=None, beard=False,
++            hold=None, z=0, wig=None)
++      head : 'human' | 'set' | 'falcon' | 'jackal' | 'ibis' | 'ra' (falcon + sun disc + cobra)   (animal heads 15% larger)
++      crown: None | 'atef' | 'double' | 'white' | 'red' | 'isis' | 'nephthys' | 'hathor' | 'feather' | 'judge'
++      sex  : 'm' (kilt, broad shoulders) | 'f' (sheath dress)
++      pose : 'stand' | 'walk' | 'offer' | 'adore' | 'argue' | 'point' | 'staff' | 'write' | 'mourn' | 'carry'
++             | 'lead' | 'bound' | 'spear' | 'wave' (puppet) ; or pass hands=((ux, vy), (ux, vy)) in H units
++      seat : None (standing) | 'throne' (block throne drawn under the figure) | 'bench' (sits, no seat drawn) | 'kneel'
++      hold : None | 'crook_flail' | 'staff' | 'palette' | 'jar' | 'basket' | 'tray' | 'rope' | 'spear' | 'ankh_none'
++      -> {'parts','details','head' (x, y), 'top' y, 'hand_f', 'hand_b', 'neck'}
++  mummy(x, yb, H, face=1, seated=False, crown='atef', lying=False, plinth=True, z=0)   Osiris, lord of the dead (F2)
++      lying=True: on his back, head toward `face` (x = the middle, yb = the surface he lies on)
++  kite(x, y, s, face=1, wings='spread' | 'fold', z=0)    Isis / Nephthys as kites ((x, y) = body centre, s = length)
++  bier(x, yb, L, face=1, z=0)                           lion bed (head end toward face); -> + 'top' (the board's y)
++  judge(x, yb, H, face=-1, z=0)                         one of the 42 squatting judges, feather on the head
++  scale_fig(x, yb, H, tilt=0.0, z=0)                    the balance (post, beam, pans, heart jar, Maat feather)
++  kiosk(x, yb, w, h, z=0)                               Osiris's kiosk shrine (two papyrus columns, cornice)
++  offering_table(x, yb, s, z=0) ; papyrus_clump(x, yb, s, z=0) ; water(x0, x1, y0, y1) (zigzag water lines)
++Sunk relief (the wall):
++  wall_slab(sk, rect, t0, dur, seed=1, joints=True)     limestone: wash, masonry joints, stains, raking light
++  registers(sk, rect, n=3, t0, dur, ys=None) -> [(y_top, y_base)]  ruled register bands (incised double rules)
++  sink(sk, fig, t0, dur, depth=1.0)                     cut a figure (or list of figures) into the wall: incised
++      outline, the floor a shade below the surface, shadow inside the upper-left walls, light on the lower-right
++  text_columns(sk, x0, y0, x1, y1, n, mode='empty' | 'dash', t0, dur, seed)   ruled columns: empty or plain dashes
++  wall(sk, variant='empty', t0=0, dur=5, rect=(40, 30, 1880, 1050), seed=1, cols=True)
++      variants: 'empty' (THE EMPTY REGISTER: king enthroned / dressed stone / two kites over the bier)
++                'king' | 'kites' | 'nedyt' (Osiris lying at Nedyt's shore) | 'trial' (trial of Set) | 'offering'
++                (one full-height register each)
++      -> {'rect', 'registers': [(y0, y1)], 'empty' (the middle band's rect, variant 'empty'), 'figs': {name: fig}}
++  empty_register(sk, t0=0, dur=5, rect=..., seed=1)    the named function for design 4's empty register (= wall 'empty')
++  Layers: the wall uses sk.layer + 0 .. + 3 (call sk.on(L) first).  Draw time: dur (a full wall reads well at 4-6 s).
++The papyrus skin (S9, S11):
++  papyrus_ground(sk, x0, x1, y0, y1, t0, dur, seed=1, umber=0.0, borders=True, joins=True)   ground, crossed fibres,
++      sheet joins, torn top / bottom edge and ragged ends, two painted border rules; umber > 0 darkens it (the Duat)
++  paint(sk, fig, t0, dur, line=2.4, neat=False)        a flat ochre / sienna figure with an ink outline (paper fill first)
++  fig_items(fig, L, line=2.4) -> dynamic items          the same figure for S.dyn (puppets)
++  puppet(builder, L, motion='argue', t_on=0.0, period=1.6, amp=1.0) -> f(u) -> items     shadow-puppet motion: builder
++      = a function(**overrides) -> fig (e.g. lambda **k: eg_figure(...)); motions 'argue' (forearm swings), 'nod'
++      (head dips), 'lean' (whole figure rocks on its feet), 'walk' (slides forward; set amp = px/s), 'turn' (flips
++      to face the other way at t_on), 'rise' (a seated god half-rises and sits); motions can be combined 'argue+nod'.
++  tribunal(sk, variant='bench', t0, dur, x0=0, y0=250, width=3000, layer=None, litigants=True, seed=3)  S9
++      variants: 'bench' (Ra's larger seat at the head + eight gods on one shared bench; Thoth, Horus, Isis, Set before
++      them), 'island' (the island in the river with the gods' pavilion, the ferry with the ferryman and the old woman)
++      -> {'strip': (x0, y0, x1, y1), 'base': y, 'gods': [(x, head_y)], 'ra': (x, y), 'litigants': {name: (x, yb, H)},
++          'ferry', 'island', 'cam_path': [(x, y)] (centres for a travelling camera), 'builders': {name: f(**k)->fig}}
++      litigants=False leaves the standing gods out so they can be puppets (use anchors['builders'][name]).
++  duat(sk, variant='hall', t0, dur, x0=0, y0=200, width=3600, neat=True, layer=None, seed=4, h=None, umber=0.5)  S11
++      (h default 680; 300 for 'judges')
++      variants: 'hall' (judges' strip above; Horus leading Ani; the scale at centre with Anubis and Thoth; Osiris's
++      kiosk throne), 'judges' (the strip of forty-two only, inking left to right), 'throne' (the kiosk alone)
++      -> {'strip', 'base', 'scale' (x, yb, H), 'kiosk', 'osiris', 'judges_x0', 'judges_x1', 'cam_path', ...}
++  Papyrus layers: ground at layer + 0..2, figures at layer + 4..8 (puppets at layer + 10 and up).
++Render cost (one core): see RESULT.md (all frames well under 1 s).
++"""
++import math
++import numpy as np
++import ink2
++from ink2 import seg, poly, arc, ell, ellpoly, smooth, rot, HIC
++from pal import (OCHRE, SAND, SIENNA, UMBERW, DARK, LIMESTONE, PAPYRUS, OSIRISW, LINENW, STONE, SKYW, GOLDW)
++import cards
++import stone
++
++_A = stone._A
++capsule, ellp, tube, ik_elbow, open_hand, rounded = (stone.capsule, stone.ellp, stone.tube, stone.ik_elbow,
++                                                     stone.open_hand, stone.rounded)
++LIGHT = np.array([-0.6, -0.8])          # raking light from the upper left (unit vector toward the light)
++
++# roles -> papyrus paint (colour, alpha); None = paper only (outline); 'ink' = ink filled
++ROLE = {'skin_m': (SIENNA, 0.78), 'skin_f': (OCHRE, 0.82), 'osiris': (OSIRISW, 0.92), 'linen': (LINENW, 0.55),
++        'wig': ('ink', 0.88), 'crown_w': (LINENW, 0.5), 'crown_r': (SIENNA, 0.8), 'gold': (OCHRE, 0.85),
++        'falcon': ((150, 112, 72), 0.85), 'jackal': ('ink', 0.9), 'ibis': ((70, 60, 54), 0.9), 'set': (SIENNA, 0.9),
++        'wood': ((150, 108, 70), 0.7), 'seat': ((196, 150, 100), 0.55), 'bird': ((120, 92, 68), 0.75),
++        'sun': (OCHRE, 0.9), 'plant': ((150, 150, 118), 0.6), 'water': None, 'plain': None, 'feather': (LINENW, 0.4)}
++
++
++# =================================================================== small geometry
++def _L(pts, x, yb, H, face):
++    """figure-local (u, v) in units of H (u forward, v up from the baseline) -> world"""
++    P = _A(pts)
++    return np.stack([x + face * P[:, 0] * H, yb - P[:, 1] * H], 1)
++
++
++def _Hd(pts, ox, oy, h, face):
++    """head-local (u forward, v down; crown at v = -1, chin near 0) in units of the head height h -> world"""
++    P = _A(pts)
++    return np.stack([ox + face * P[:, 0] * h, oy + P[:, 1] * h], 1)
++
++
++def _sm(P, closed=True):
++    P = _A(P)
++    if closed:
++        return smooth(*np.vstack([P, P[:2]]))[:-1]
++    return smooth(*P)
++
++
++def _arm(S, Hd, l1, l2, w0, w1, tight=False):
++    """a soft curved arm: shoulder S to hand Hd, elbow bending down (never square). Returns (poly, hand_pt)."""
++    S, Hd = _A(S), _A(Hd)
++    if not tight:
++        Hd = open_hand(S, Hd, l1, l2, 118.0, raised_only=False)
++    E = ik_elbow(S, Hd, l1, l2)
++    path = smooth(S, E, Hd, n=8)
++    d = Hd - E
++    d = d / (np.hypot(*d) + 1e-9)
++    hand = ellp(Hd[0] + d[0] * w1 * 0.9, Hd[1] + d[1] * w1 * 0.9, w1 * 1.35, w1 * 0.8, 14, math.atan2(d[1], d[0]))
++    return tube(path, w0, w1), Hd, hand
++
++
++def _part(P, g=0, role='plain', tag='body'):
++    return (_A(P), g, role, tag)
++
++
++# =================================================================== heads (head-local units, facing +u)
++def _head_shape(kind):
++    """(silhouette, wig-or-None, details, eye_pt, top_v, beak_tip) for a head kind"""
++    if kind == 'human':
++        S = [(-0.05, 0.02), (0.22, 0.0), (0.34, -0.08), (0.40, -0.16), (0.43, -0.22), (0.40, -0.27), (0.47, -0.37),
++             (0.49, -0.42), (0.41, -0.52), (0.41, -0.6), (0.36, -0.78), (0.12, -0.98), (-0.2, -0.92), (-0.36, -0.7),
++             (-0.36, -0.35), (-0.22, -0.08)]
++        W = [(0.36, -0.72), (0.24, -0.66), (0.12, -0.5), (0.1, -0.3), (0.0, -0.05), (-0.05, 0.35), (-0.22, 0.42),
++             (-0.4, 0.2), (-0.44, -0.4), (-0.38, -0.82), (-0.12, -1.04), (0.2, -1.0)]
++        return S, W, [], (0.3, -0.5), -1.02, None
++    if kind in ('falcon', 'ra'):
++        S = [(-0.2, 0.05), (0.24, 0.0), (0.34, -0.18), (0.44, -0.3), (0.5, -0.29), (0.55, -0.36), (0.57, -0.47),
++             (0.47, -0.62), (0.32, -0.8), (0.05, -0.95), (-0.22, -0.88), (-0.36, -0.62), (-0.34, -0.25)]
++        D = [_A([(0.3, -0.48), (0.26, -0.3), (0.3, -0.16)]), _A([(0.47, -0.38), (0.54, -0.40)])]
++        return S, None, D, (0.3, -0.56), -0.95, (0.56, -0.38)
++    if kind == 'jackal':
++        S = [(-0.2, 0.05), (0.2, 0.0), (0.42, -0.24), (0.74, -0.32), (0.84, -0.38), (0.82, -0.46), (0.5, -0.56),
++             (0.3, -0.66), (0.16, -0.78), (0.1, -1.32), (0.02, -1.36), (-0.1, -0.86), (-0.16, -1.32), (-0.24, -1.33),
++             (-0.3, -0.8), (-0.36, -0.55), (-0.34, -0.22)]
++        return S, None, [_A([(0.42, -0.3), (0.62, -0.34)])], (0.26, -0.6), -1.36, (0.84, -0.42)
++    if kind == 'set':
++        S = [(-0.2, 0.05), (0.2, 0.0), (0.38, -0.24), (0.58, -0.3), (0.76, -0.22), (0.86, -0.06), (0.92, -0.08),
++             (0.86, -0.32), (0.66, -0.52), (0.38, -0.66), (0.17, -0.76), (0.15, -1.2), (0.21, -1.36), (0.03, -1.36),
++             (0.04, -1.2), (0.0, -0.8), (-0.12, -0.84), (-0.13, -1.22), (-0.08, -1.38), (-0.27, -1.38),
++             (-0.27, -1.22), (-0.3, -0.84), (-0.36, -0.56), (-0.34, -0.22)]
++        return S, None, [], (0.24, -0.58), -1.38, (0.9, -0.08)
++    if kind == 'ibis':
++        S = [(-0.2, 0.05), (0.18, 0.0), (0.26, -0.36), (0.44, -0.4), (0.7, -0.32), (0.92, -0.16), (1.02, 0.02),
++             (0.96, 0.02), (0.84, -0.1), (0.66, -0.4), (0.44, -0.52), (0.3, -0.62), (0.18, -0.84), (-0.12, -0.86),
++             (-0.32, -0.64), (-0.34, -0.25)]
++        return S, None, [], (0.16, -0.62), -0.86, (1.0, 0.0)
++    raise ValueError(kind)
++
++
++def _lappet():
++    """the tripartite wig's lappet behind an animal head (head-local)"""
++    return [(0.16, -0.84), (0.04, -0.72), (-0.02, -0.5), (0.0, -0.1), (0.04, 0.46), (-0.14, 0.5), (-0.34, 0.36),
++            (-0.44, 0.0), (-0.44, -0.5), (-0.34, -0.8), (-0.1, -0.92)]
++
++
++def _crown(kind, top):
++    """crown polygons (head-local) sitting on v = top; returns [(poly, role)], details"""
++    t = top + 0.06
++    D = []
++    if kind == 'atef':
++        C = [(-0.22, t), (-0.2, t - 0.42), (-0.1, t - 0.72), (-0.02, t - 0.84), (0.06, t - 0.84), (0.1, t - 0.72),
++             (0.2, t - 0.42), (0.24, t)]
++        out = [(C, 'crown_w'),
++               ([(-0.26, t - 0.05), (-0.36, t - 0.5), (-0.42, t - 0.86), (-0.34, t - 0.9), (-0.22, t - 0.5),
++                 (-0.18, t - 0.08)], 'feather'),
++               ([(0.2, t - 0.08), (0.26, t - 0.5), (0.36, t - 0.9), (0.44, t - 0.86), (0.38, t - 0.5),
++                 (0.28, t - 0.05)], 'feather')]
++        D = [_A([(-0.3, t - 0.2), (-0.36, t - 0.75)]), _A([(0.3, t - 0.2), (0.38, t - 0.75)])]
++        return out, D
++    if kind == 'double':
++        out = [([(-0.36, t + 0.02), (-0.38, t - 0.66), (-0.22, t - 0.66), (-0.2, t - 0.28), (0.2, t - 0.28),
++                 (0.36, t), (0.36, t + 0.02)], 'crown_r'),
++               ([(-0.14, t - 0.26), (-0.12, t - 0.6), (-0.04, t - 0.86), (0.06, t - 0.86), (0.12, t - 0.62),
++                 (0.16, t - 0.26)], 'crown_w')]
++        D = [smooth((0.18, t - 0.3), (0.3, t - 0.5), (0.24, t - 0.62), (0.2, t - 0.56))]
++        return out, D
++    if kind == 'white':
++        return [([(-0.24, t), (-0.2, t - 0.5), (-0.08, t - 0.86), (0.06, t - 0.88), (0.16, t - 0.56), (0.26, t)],
++                 'crown_w')], D
++    if kind == 'red':
++        out = [([(-0.36, t + 0.02), (-0.38, t - 0.7), (-0.22, t - 0.7), (-0.2, t - 0.3), (0.3, t - 0.3), (0.36, t),
++                 (0.36, t + 0.02)], 'crown_r')]
++        D = [smooth((0.16, t - 0.32), (0.3, t - 0.56), (0.22, t - 0.7), (0.16, t - 0.6))]
++        return out, D
++    if kind == 'isis':          # her name-sign, the throne, worn as a headdress
++        return [([(-0.2, t + 0.02), (-0.2, t - 0.52), (-0.06, t - 0.52), (-0.06, t - 0.26), (0.22, t - 0.26),
++                  (0.22, t + 0.02)], 'gold')], [_A([(-0.06, t - 0.12), (0.22, t - 0.12)])]
++    if kind == 'nephthys':      # basket on a house
++        return [([(-0.18, t + 0.02), (-0.18, t - 0.3), (0.18, t - 0.3), (0.18, t + 0.02)], 'gold'),
++                (arc(0, t - 0.3, 0.24, 0.2, 180, 360, 12).tolist() + [(0.24, t - 0.3)], 'gold')], \
++               [_A([(-0.1, t - 0.16), (0.1, t - 0.16)])]
++    if kind == 'hathor':
++        Hn = [(-0.4, t - 0.1), (-0.5, t - 0.5), (-0.36, t - 0.9), (-0.3, t - 0.86), (-0.38, t - 0.5),
++              (-0.26, t - 0.12), (0.26, t - 0.12), (0.38, t - 0.5), (0.3, t - 0.86), (0.36, t - 0.9), (0.5, t - 0.5),
++              (0.4, t - 0.1)]
++        return [(Hn, 'gold'), (ellpoly(0, t - 0.5, 0.3, 0.3, 22), 'sun')], D
++    if kind == 'feather':
++        return [([(-0.02, t), (-0.12, t - 0.5), (-0.1, t - 0.9), (0.0, t - 0.96), (0.06, t - 0.6), (0.06, t)],
++                 'feather')], [_A([(-0.02, t - 0.05), (-0.05, t - 0.85)])]
++    if kind == 'judge':
++        return [([(-0.12, t + 0.04), (-0.22, t - 0.5), (-0.18, t - 0.9), (-0.08, t - 0.94), (0.0, t - 0.5),
++                  (0.02, t + 0.04)], 'feather')], D
++    if kind == 'disc':
++        return [(ellpoly(-0.02, t - 0.42, 0.42, 0.42, 26), 'sun'),
++                ([(0.36, t - 0.2), (0.42, t - 0.56), (0.56, t - 0.62), (0.58, t - 0.5), (0.48, t - 0.46),
++                  (0.46, t - 0.1)], 'gold')], [_A([(0.42, t - 0.5), (0.52, t - 0.55)])]
++    raise ValueError(kind)
++
++
++def head_parts(head, ox, oy, h, face, crown=None, beard=False, g=0, sex='m', wig=None):
++    """the head (silhouette + wig/lappet + crown + beard) at neck origin (ox, oy): -> parts, details, top_y, eye"""
++    kind = 'falcon' if head == 'ra' else head
++    S, Wg, Dd, eye, top, tip = _head_shape(kind)
++    parts, det = [], []
++    role = {'human': 'skin_f' if sex == 'f' else 'skin_m', 'falcon': 'falcon', 'jackal': 'jackal', 'set': 'set',
++            'ibis': 'ibis'}[kind]
++    if head != 'human' or (wig if wig is not None else True):
++        Wp = Wg if head == 'human' else _lappet()
++        if head == 'human' and sex == 'f':      # the long tripartite wig to the chest
++            Wp = [(0.36, -0.72), (0.24, -0.66), (0.14, -0.5), (0.14, -0.2), (0.1, 0.25), (0.02, 0.7), (-0.2, 0.74),
++                  (-0.46, 0.5), (-0.46, -0.4), (-0.38, -0.82), (-0.12, -1.04), (0.2, -1.0)]
++        parts.append(_part(_Hd(_sm(Wp), ox, oy, h, face), g + 0.4, 'wig', 'head'))
++    parts.append(_part(_Hd(_sm(S) if kind == 'human' else _A(S), ox, oy, h, face), g + 0.3, role, 'head'))
++    if beard:
++        B = tube(_A([(0.3, -0.06), (0.33, 0.12), (0.36, 0.3), (0.42, 0.36)]), 0.12, 0.08)
++        parts.append(_part(_Hd(B, ox, oy, h, face), g + 0.3, 'wig', 'head'))
++    # the eye: a long Egyptian eye (frontal eye in the profile face)
++    ex, ey = eye
++    E = [(ex - 0.1, ey), (ex - 0.02, ey - 0.05), (ex + 0.08, ey - 0.02), (ex - 0.02, ey + 0.035), (ex - 0.1, ey)]
++    det.append(_Hd(E, ox, oy, h, face))
++    det += [_Hd(d, ox, oy, h, face) for d in Dd]
++    ytop = oy + top * h
++    if head == 'ra':
++        crown = 'disc'
++    if crown:
++        cps, cd = _crown(crown, top)
++        for P, r in cps:
++            parts.append(_part(_Hd(P, ox, oy, h, face), g + 0.35, r, 'head'))
++        det += [_Hd(d, ox, oy, h, face) for d in cd]
++        ytop = min(ytop, min(float(_Hd(P, ox, oy, h, face)[:, 1].min()) for P, r in cps))
++    return parts, det, ytop, _Hd([eye], ox, oy, h, face)[0], (None if tip is None else _Hd([tip], ox, oy, h, face)[0])
++
++
++# =================================================================== the body rig
++POSES = {   # (front hand, back hand) in H units relative to the standing figure (u forward, v up)
++    'stand': ((0.13, 0.47), (-0.14, 0.47)), 'walk': ((0.17, 0.5), (-0.17, 0.5)),
++    'offer': ((0.34, 0.66), (0.28, 0.62)), 'adore': ((0.32, 0.92), (0.27, 0.86)),
++    'argue': ((0.36, 0.8), (-0.14, 0.47)), 'point': ((0.38, 0.76), (-0.14, 0.47)),
++    'staff': ((0.25, 0.64), (-0.14, 0.47)), 'write': ((0.27, 0.68), (0.2, 0.62)),
++    'mourn': ((0.25, 0.97), (0.17, 0.52)), 'carry': ((0.13, 0.5), (0.1, 1.02)),
++    'lead': ((0.3, 0.6), (-0.14, 0.47)), 'bound': ((-0.16, 0.72), (-0.18, 0.75)),
++    'spear': ((0.36, 0.62), (0.2, 0.7)), 'wave': ((0.34, 0.96), (-0.14, 0.47)),
++}
++TORSO_M = [(-0.04, 0.862), (-0.1, 0.848), (-0.145, 0.825), (-0.152, 0.79), (-0.118, 0.74), (-0.082, 0.665),
++           (-0.075, 0.6), (0.068, 0.6), (0.076, 0.665), (0.104, 0.725), (0.118, 0.752), (0.152, 0.79),
++           (0.146, 0.825), (0.1, 0.848), (0.04, 0.862)]
++TORSO_F = [(-0.035, 0.862), (-0.088, 0.848), (-0.122, 0.825), (-0.126, 0.79), (-0.098, 0.735), (-0.072, 0.64),
++           (-0.07, 0.56), (0.06, 0.56), (0.066, 0.64), (0.086, 0.69), (0.108, 0.712), (0.084, 0.748),
++           (0.122, 0.79), (0.12, 0.825), (0.09, 0.848), (0.035, 0.862)]
++
++
++def _foot(ax, base):
++    return [(ax - 0.035, base), (ax - 0.036, base + 0.03), (ax + 0.0, base + 0.048), (ax + 0.05, base + 0.026),
++            (ax + 0.1, base + 0.008), (ax + 0.104, base)]
++
++
++def eg_figure(x, yb, H, face=1, head='human', crown=None, sex='m', pose='stand', seat=None, stride=None, beard=False,
++              hold=None, z=0, wig=None, hands=None, dy_head=0.0, head_tilt=0.0):
++    """a standing / seated / kneeling figure in Egyptian convention (see the module docstring)"""
++    parts, det = [], []
++    hip = {None: 0.5, 'throne': 0.33, 'bench': 0.33, 'kneel': 0.2}[seat]
++    dv = hip - 0.5                                  # the upper body moves down by this (H units)
++    L = lambda pts, dv_=0.0: _L([(u, v + dv_) for u, v in pts], x, yb, H, face)
++    skin = 'skin_f' if sex == 'f' else 'skin_m'
++    # ---- the seat first (it is behind the figure)
++    if seat == 'throne':
++        parts.append(_part(L([(-0.19, 0.0), (0.1, 0.0), (0.1, 0.31), (-0.19, 0.31)]), z - 2, 'seat', 'seat'))
++        parts.append(_part(L([(-0.19, 0.31), (-0.135, 0.31), (-0.135, 0.44), (-0.19, 0.44)]), z - 2, 'seat', 'seat'))
++        det.append(L([(-0.17, 0.03), (-0.17, 0.12), (-0.07, 0.12)]))
++    # ---- legs
++    if seat is None:
++        st = stride if stride is not None else (0.14 if sex == 'm' else 0.06)
++        if pose == 'walk':
++            st = max(st, 0.2)
++        a_b, a_f = -0.05 - st * 0.4, 0.02 + st * 0.6
++        if sex == 'm':
++            parts.append(_part(L(capsule((-0.01, 0.48), (a_b, 0.04), 0.05, 0.03) / [1, 1]), z - 1, skin, 'leg'))
++            parts.append(_part(L(capsule((0.02, 0.48), (a_f, 0.04), 0.05, 0.03)), z, skin, 'leg'))
++        else:
++            parts.append(_part(L([(a_b - 0.02, 0.03), (a_b + 0.03, 0.06), (a_f + 0.03, 0.06), (a_f + 0.02, 0.02)]),
++                               z, skin, 'leg'))
++        parts.append(_part(L(_foot(a_b, 0.0)), z - 1, skin, 'leg'))
++        parts.append(_part(L(_foot(a_f, 0.0)), z, skin, 'leg'))
++    elif seat in ('throne', 'bench'):
++        parts.append(_part(L(capsule((-0.04, 0.35), (0.2, 0.36), 0.065, 0.05)), z, skin, 'leg'))
++        parts.append(_part(L(capsule((0.205, 0.36), (0.19, 0.04), 0.045, 0.03)), z, skin, 'leg'))
++        parts.append(_part(L(_foot(0.19, 0.0)), z, skin, 'leg'))
++    else:   # kneeling, sitting back on the heels
++        parts.append(_part(L(capsule((-0.04, 0.2), (0.15, 0.05), 0.07, 0.05)), z, skin, 'leg'))
++        parts.append(_part(L(capsule((0.15, 0.04), (-0.08, 0.035), 0.04, 0.035)), z, skin, 'leg'))
++        parts.append(_part(L([(-0.13, 0.0), (-0.08, 0.06), (-0.03, 0.02), (-0.03, 0.0)]), z, skin, 'leg'))
++    # ---- torso and clothes
++    parts.append(_part(L(TORSO_F if sex == 'f' else TORSO_M, dv), z, skin, 'body'))
++    if sex == 'm':
++        if seat is None:
++            K = [(-0.082, 0.62), (0.072, 0.62), (0.09, 0.52), (0.18, 0.37), (0.08, 0.36), (-0.108, 0.36),
++                 (-0.098, 0.5)]
++            parts.append(_part(L(K), z + 0.2, 'linen', 'body'))
++            det.append(L([(0.0, 0.58), (0.12, 0.39)]))
++        elif seat == 'kneel':
++            parts.append(_part(L([(-0.09, 0.33), (0.075, 0.33), (0.17, 0.12), (0.09, 0.07), (-0.1, 0.1)]), z + 0.2,
++                               'linen', 'body'))
++        else:
++            parts.append(_part(L([(-0.085, 0.45), (0.075, 0.45), (0.23, 0.4), (0.24, 0.3), (-0.08, 0.3)]), z + 0.2,
++                               'linen', 'body'))
++        det.append(L([(-0.075, 0.6), (0.068, 0.6)], dv))
++    else:
++        if seat is None:
++            D = [(-0.088, 0.75), (0.08, 0.725), (0.07, 0.62), (0.075, 0.5), (0.09, 0.28), (a_f + 0.05, 0.06),
++                 (a_b - 0.03, 0.06), (-0.07, 0.28), (-0.078, 0.5), (-0.082, 0.62)]
++        elif seat == 'kneel':
++            D = [(-0.09, 0.45), (0.08, 0.425), (0.07, 0.34), (0.2, 0.1), (0.16, 0.03), (-0.13, 0.03), (-0.1, 0.2)]
++        else:
++            D = [(-0.088, 0.57), (0.08, 0.545), (0.07, 0.45), (0.23, 0.41), (0.245, 0.3), (0.225, 0.06),
++                 (0.15, 0.06), (0.15, 0.29), (-0.08, 0.3)]
++        parts.append(_part(L(D), z + 0.2, 'linen', 'body'))
++    # broad collar
++    C = [(-0.11, 0.84), (-0.06, 0.77), (0.0, 0.755), (0.07, 0.77), (0.11, 0.84), (0.05, 0.858), (-0.05, 0.858)]
++    parts.append(_part(L(C, dv), z + 0.25, 'gold', 'body'))
++    det.append(L(smooth((-0.085, 0.82), (0.0, 0.785), (0.085, 0.82)), dv))
++    # ---- head (neck origin at chin height)
++    animal = head != 'human'
++    h = 0.135 * H * (1.15 if animal else 1.0)
++    neck = L([(0.02, 0.878 + dy_head)], dv)[0]
++    parts.append(_part(L(capsule((0.0, 0.84), (0.03, 0.9), 0.04 if not animal else 0.045), dv), z + 0.1, skin, 'head'))
++    hp, hd, ytop, eye, tip = head_parts(head, neck[0], neck[1] + 0.01 * H, h, face, crown, beard, z, sex, wig)
++    if head_tilt:
++        hp = [(rot(P, neck, head_tilt * face), g, r, t) for P, g, r, t in hp]
++        hd = [rot(d, neck, head_tilt * face) for d in hd]
++    parts += hp
++    det += hd
++    # ---- arms (front arm in front of the body, back arm behind)
++    hf, hb = hands if hands is not None else POSES[pose]
++    out = {}
++    for nm, (S, Hd_, g) in (('b', ((-0.135, 0.8), hb, z - 0.5)), ('f', ((0.135, 0.8), hf, z + 0.6))):
++        if pose == 'bound':
++            S = (0.0, 0.8) if nm == 'b' else (0.02, 0.8)
++            g = z - 0.5 - (0.1 if nm == 'b' else 0)
++        Sw, Hw = L([S], dv)[0], L([Hd_], dv)[0]
++        tight = pose in ('bound', 'carry', 'write')
++        A, Hp, hand = _arm(Sw, Hw, 0.165 * H, 0.15 * H, 0.042 * H, 0.026 * H, tight)
++        parts.append(_part(A, g, skin, 'arm_' + nm))
++        parts.append(_part(hand, g, skin, 'arm_' + nm))
++        out['hand_' + nm] = tuple(Hp)
++    # ---- held things
++    hfp, hbp = _A(out['hand_f']), _A(out['hand_b'])
++    fw = np.array([face, 0.0])
++    if hold == 'staff':
++        top_ = hfp[1] - (0.42 if seat is None else 0.3) * H
++        parts.append(_part(tube(_A([(hfp[0] + face * 0.01 * H, yb), (hfp[0] + face * 0.005 * H, top_)]),
++                                0.016 * H), z + 0.7, 'wood', 'arm_f'))
++    elif hold == 'spear':
++        parts.append(_part(tube(_A([hbp - fw * 0.2 * H + (0, -0.05 * H), hfp + fw * 0.35 * H + (0, 0.12 * H)]),
++                                0.014 * H), z + 0.7, 'wood', 'arm_f'))
++    elif hold == 'palette':
++        P = rot(_A([(-0.08, -0.018), (0.08, -0.018), (0.08, 0.018), (-0.08, 0.018)]) * H, (0, 0), -0.6 * face) + hbp
++        parts.append(_part(P, z + 0.7, 'wood', 'arm_b'))
++        parts.append(_part(tube(_A([hfp, hfp + (face * 0.06 * H, -0.08 * H)]), 0.008 * H), z + 0.7, 'wood', 'arm_f'))
++    elif hold == 'jar':      # on the shoulder behind the head, steadied by the raised hand
++        c = np.array([x - face * 0.17 * H, yb - (0.86 + dv + 0.1) * H])
++        parts.append(_part(_sm([c + (-0.05 * H, 0.05 * H), c + (-0.06 * H, -0.03 * H), c + (-0.025 * H, -0.08 * H),
++                                c + (0.025 * H, -0.08 * H), c + (0.06 * H, -0.03 * H), c + (0.05 * H, 0.05 * H)]),
++                           z + 0.7, 'seat', 'arm_b'))
++    elif hold == 'basket':
++        c = np.array([x - face * 0.02 * H, ytop - 0.075 * H])
++        parts.append(_part(arc(c[0], c[1], 0.13 * H, 0.075 * H, 0, 180, 14), z + 0.7, 'plant', 'arm_b'))
++        for k in range(3):
++            parts.append(_part(ellpoly(c[0] + (k - 1) * 0.07 * H, c[1] - 0.02 * H, 0.04 * H, 0.035 * H, 10), z + 0.65,
++                               'gold', 'arm_b'))
++    elif hold == 'tray':
++        c = (hfp + hbp) / 2 + (0, -0.02 * H)
++        parts.append(_part(_A([c + (-0.1 * H, 0), c + (0.1 * H, 0), c + (0.1 * H, 0.015 * H),
++                                c + (-0.1 * H, 0.015 * H)]), z + 0.7, 'wood', 'arm_f'))
++        for k in range(3):
++            parts.append(_part(ellpoly(c[0] + (k - 1) * 0.06 * H, c[1] - 0.035 * H, 0.03 * H, 0.035 * H, 10),
++                               z + 0.65, 'gold', 'arm_f'))
++    elif hold == 'rope':
++        det.append(smooth(hfp, hfp + (face * 0.12 * H, 0.1 * H), hfp + (face * 0.3 * H, 0.08 * H)))
++    elif hold == 'crook_flail':
++        parts += _crook_flail(hfp, H, face, z + 0.8)
++    return dict(parts=parts, details=det, head=(neck[0], neck[1] - h * 0.5), top=ytop, neck=tuple(neck),
++                eye=tuple(eye), tip=tip, x=x, yb=yb, H=H, face=face, **out)
++
++
++def _crook_flail(c, H, face, g=0.8):
++    """crook (hooked forward over the shoulder) and flail (three strands behind), as parts"""
++    c = _A(c)
++    k = smooth(c + (face * 0.01 * H, 0.07 * H), c, c + (-face * 0.01 * H, -0.12 * H), c + (face * 0.02 * H, -0.17 * H),
++               c + (face * 0.055 * H, -0.15 * H), c + (face * 0.05 * H, -0.12 * H))
++    out = [_part(tube(k, 0.016 * H), g, 'gold', 'arm_f')]
++    b = c + (-face * 0.07 * H, -0.13 * H)
++    out.append(_part(tube(_A([c + (face * 0.015 * H, 0.03 * H), b]), 0.014 * H), g, 'gold', 'arm_f'))
++    for j in range(3):
++        out.append(_part(tube(smooth(b, b + (-face * (0.035 + 0.01 * j) * H, (0.03 + 0.025 * j) * H),
++                                     b + (-face * (0.05 + 0.012 * j) * H, (0.06 + 0.03 * j) * H)), 0.014 * H, 0.008 * H),
++                         g, 'gold', 'arm_f'))
++    return out
++
++
++def mummy(x, yb, H, face=1, seated=False, crown='atef', lying=False, plinth=True, z=0, beard=True):
++    """Osiris, lord of the dead: one closed wrapped outline, dark face and hands, crook and flail crossed"""
++    parts, det = [], []
++    L = lambda pts: _L(pts, x, yb, H, face)
++    if lying:
++        f = mummy(0, 0, H, 1, crown=None, plinth=False, z=z, beard=beard)
++        ang = -math.pi / 2
++        out_p = [(rot(P, (0, 0), ang) * [-face, 1], g, r, t) for P, g, r, t in f['parts']
++                 if not (r == 'gold' and t == 'arm_f')]       # lying: hands crossed, no crook and flail
++        out_d = [rot(d, (0, 0), ang) * [-face, 1] for d in f['details']]
++        # centre it: the rotated figure spans u in [-H, 0] (head at -H); move so its middle sits on x, back on yb
++        allp = np.vstack([P for P, *_ in out_p])
++        dx = x - (allp[:, 0].min() + allp[:, 0].max()) / 2
++        dyy = yb - allp[:, 1].max()
++        out_p = [(P + (dx, dyy), g, r, t) for P, g, r, t in out_p]
++        out_d = [d + (dx, dyy) for d in out_d]
++        hx = x + face * 0.5 * H * 0.95
++        return dict(parts=out_p, details=out_d, head=(hx, yb - 0.1 * H), top=yb - 0.25 * H, x=x, yb=yb, H=H,
++                    face=face)
++    if plinth and not seated:
++        parts.append(_part(L([(-0.16, 0.0), (0.18, 0.0), (0.18, 0.045), (-0.16, 0.045)]), z - 2, 'seat', 'seat'))
++    b = 0.045 if (plinth and not seated) else 0.0
++    if seated:
++        parts.append(_part(L([(-0.19, 0.0), (0.12, 0.0), (0.12, 0.31), (-0.19, 0.31)]), z - 2, 'seat', 'seat'))
++        parts.append(_part(L([(-0.19, 0.31), (-0.13, 0.31), (-0.13, 0.46), (-0.19, 0.46)]), z - 2, 'seat', 'seat'))
++        det.append(L([(-0.17, 0.03), (-0.17, 0.12), (-0.07, 0.12)]))
++        B = [(-0.05, 0.69), (-0.11, 0.675), (-0.126, 0.62), (-0.11, 0.46), (-0.1, 0.31), (0.09, 0.31), (0.15, 0.3),
++             (0.14, 0.08), (0.13, 0.0), (0.27, 0.0), (0.245, 0.05), (0.235, 0.3), (0.215, 0.41), (0.1, 0.43),
++             (0.105, 0.52), (0.125, 0.62), (0.115, 0.675), (0.05, 0.69)]
++        dv = -0.17
++    else:
++        B = [(-0.05, 0.862), (-0.11, 0.845), (-0.126, 0.79), (-0.11, 0.55), (-0.09, 0.25), (-0.084, 0.045),
++             (0.12, 0.045), (0.112, 0.08), (0.08, 0.13), (0.082, 0.3), (0.1, 0.55), (0.125, 0.75), (0.118, 0.84),
++             (0.05, 0.862)]
++        B = [(u, v if v > 0.05 else b) for u, v in B]
++        dv = 0.0
++    parts.append(_part(L(_sm(B)), z, 'linen', 'body'))
++    parts.append(_part(L([(-0.11, 0.84 + dv), (-0.06, 0.77 + dv), (0.0, 0.755 + dv), (0.07, 0.77 + dv),
++                          (0.11, 0.84 + dv), (0.05, 0.858 + dv), (-0.05, 0.858 + dv)]), z + 0.25, 'gold', 'body'))
++    for k in range(3):      # wrapping bands
++        v = (0.62 - 0.17 * k) if not seated else (0.6 - 0.12 * k)
++        det.append(L([(-0.11, v + (0 if not seated else 0)), (0.1, v - 0.01)]))
++    # the crossed hands with crook and flail
++    c = L([(0.05, 0.74 + dv)])[0]
++    parts.append(_part(ellp(c[0] - face * 0.02 * H, c[1], 0.035 * H, 0.025 * H, 12), z + 0.6, 'osiris', 'arm_f'))
++    parts.append(_part(ellp(c[0] + face * 0.025 * H, c[1] + 0.03 * H, 0.035 * H, 0.025 * H, 12), z + 0.6, 'osiris',
++                       'arm_f'))
++    parts += _crook_flail(c, H, face, z + 0.8)
++    h = 0.135 * H
++    neck = L([(0.02, 0.878 + dv)])[0]
++    parts.append(_part(L(capsule((0.0, 0.84 + dv), (0.03, 0.9 + dv), 0.04)), z + 0.1, 'osiris', 'head'))
++    hp, hd, ytop, eye, tip = head_parts('human', neck[0], neck[1] + 0.01 * H, h, face, crown, beard, z, 'm')
++    hp = [(P, g, 'osiris' if r == 'skin_m' else r, t) for P, g, r, t in hp]
++    parts += hp
++    det += hd
++    return dict(parts=parts, details=det, head=(neck[0], neck[1] - h / 2), top=ytop, neck=tuple(neck), x=x, yb=yb,
++                H=H, face=face, hands=tuple(c))
++
++
++def kite(x, y, s, face=1, wings='spread', z=0):
++    """a kite (Isis / Nephthys): body length s, (x, y) = the body's centre; wedge tail (no fork)"""
++    L = lambda pts: _Hd(pts, x, y, s, face)
++    parts, det = [], []
++    body = [(0.5, -0.04), (0.44, -0.12), (0.34, -0.15), (0.22, -0.1), (0.05, -0.08), (-0.3, -0.02), (-0.5, 0.0),
++            (-0.8, -0.04), (-0.82, 0.07), (-0.5, 0.1), (-0.2, 0.13), (0.14, 0.1), (0.3, 0.03), (0.42, 0.02),
++            (0.46, 0.06), (0.52, 0.02)]
++    if wings == 'spread':
++        far = [(0.18, -0.08), (0.3, -0.4), (0.48, -0.66), (0.72, -0.8), (0.66, -0.62), (0.7, -0.58), (0.6, -0.44),
++               (0.58, -0.36), (0.44, -0.24), (0.3, -0.02)]
++        near = [(0.12, -0.06), (-0.02, -0.4), (-0.24, -0.7), (-0.56, -0.9), (-0.5, -0.74), (-0.6, -0.68),
++                (-0.48, -0.56), (-0.56, -0.48), (-0.4, -0.36), (-0.44, -0.24), (-0.2, -0.08), (-0.1, 0.06)]
++        parts.append(_part(L(_sm(far)), z - 0.5, 'bird', 'wing'))
++        parts.append(_part(L(_sm(body)), z, 'bird', 'body'))
++        parts.append(_part(L(_sm(near)), z + 0.5, 'bird', 'wing'))
++        for k in range(4):
++            a = -0.12 - 0.12 * k
++            det.append(L([(-0.05 - 0.1 * k, -0.12 - 0.12 * k), (-0.26 - 0.08 * k, a - 0.4 + 0.06 * k)]))
++    else:
++        parts.append(_part(L(_sm(body)), z, 'bird', 'body'))
++        parts.append(_part(L(_sm([(0.2, -0.08), (-0.1, -0.12), (-0.55, -0.05), (-0.7, 0.02), (-0.3, 0.08),
++                                  (0.1, 0.06)])), z + 0.5, 'bird', 'wing'))
++    for k in (0, 1):            # legs: tucked (flying) or down (perched)
++        lx = 0.02 + 0.08 * k
++        det.append(L([(lx, 0.1), (lx - 0.04, 0.24 if wings == 'fold' else 0.18)]))
++    det.append(L([(0.38, -0.1), (0.4, -0.08)]))
++    det.append(L([(-0.5, 0.02), (-0.78, 0.02)]))
++    return dict(parts=parts, details=det, head=tuple(L([(0.4, -0.06)])[0]), x=x, y=y, s=s, face=face,
++                top=float(L(far if wings == 'spread' else body)[:, 1].min()))
++
++
++def bier(x, yb, Lb, face=1, z=0):
++    """lion bed, length Lb, feet on yb, head end toward face; anchors 'top' (board y) and 'head_end' x"""
++    L = lambda pts: _L([(u - 0.5, v) for u, v in pts], x, yb, Lb, face)
++    parts, det = [], []
++    parts.append(_part(L([(0.0, 0.2), (1.0, 0.2), (1.0, 0.24), (0.0, 0.24)]), z, 'wood', 'body'))
++    for u0 in (0.06, 0.86):         # lion legs with paws
++        parts.append(_part(L([(u0, 0.205), (u0 + 0.075, 0.205), (u0 + 0.06, 0.12), (u0 + 0.065, 0.04),
++                              (u0 + 0.09, 0.025), (u0 + 0.09, 0.0), (u0 + 0.0, 0.0), (u0 + 0.01, 0.05),
++                              (u0 + 0.02, 0.12)]), z, 'wood', 'body'))
++    parts.append(_part(L(_sm([(0.95, 0.22), (0.97, 0.34), (1.02, 0.38), (1.08, 0.37), (1.1, 0.33), (1.07, 0.31),
++                              (1.04, 0.27), (1.02, 0.2)])), z + 0.2, 'wood', 'body'))
++    det.append(L([(1.04, 0.34), (1.06, 0.345)]))
++    parts.append(_part(tube(L(smooth((0.0, 0.22), (-0.04, 0.26), (-0.06, 0.34), (-0.03, 0.37))), 0.012 * Lb, 0.008 * Lb),
++                       z, 'wood', 'body'))
++    return dict(parts=parts, details=det, top=yb - 0.24 * Lb, x=x, yb=yb, L=Lb, face=face,
++                head_end=x + face * 0.45 * Lb, foot_end=x - face * 0.45 * Lb)
++
++
++def judge(x, yb, H, face=-1, z=0):
++    """one squatting judge (a closed wrapped silhouette, feather on the head); H = the standing scale"""
++    L = lambda pts: _L(pts, x, yb, H, face)
++    B = [(-0.12, 0.0), (0.18, 0.0), (0.2, 0.08), (0.17, 0.2), (0.1, 0.3), (0.11, 0.44), (0.05, 0.52), (-0.06, 0.52),
++         (-0.12, 0.44), (-0.15, 0.2)]
++    parts = [_part(L(_sm(B)), z, 'linen', 'body')]
++    neck = L([(0.02, 0.53)])[0]
++    hp, hd, ytop, eye, tip = head_parts('human', neck[0], neck[1], 0.135 * H, face, 'judge', True, z, 'm')
++    parts += hp
++    return dict(parts=parts, details=hd + [L([(0.0, 0.3), (0.15, 0.26)])], top=ytop, x=x, yb=yb, H=H, face=face)
++
++
++def scale_fig(x, yb, H, tilt=0.0, z=0):
++    """the balance: post on a stepped base, beam, two pans on cords, a heart jar (left) and the Maat feather (right).
++    H = the post's height. tilt (radians) tips the beam (+ = the right pan lower)."""
++    parts, det = [], []
++    parts.append(_part([(x - 0.16 * H, yb), (x + 0.16 * H, yb), (x + 0.12 * H, yb - 0.05 * H),
++                        (x - 0.12 * H, yb - 0.05 * H)], z, 'wood', 'body'))
++    parts.append(_part([(x - 0.022 * H, yb - 0.05 * H), (x + 0.022 * H, yb - 0.05 * H), (x + 0.016 * H, yb - H),
++                        (x - 0.016 * H, yb - H)], z, 'wood', 'body'))
++    top = np.array([x, yb - H])
++    hw = 0.42 * H
++    A, B = rot(_A([top + (-hw, 0), top + (hw, 0)]), top, tilt)
++    parts.append(_part(tube(_A([A, B]), 0.022 * H), z + 0.2, 'wood', 'body'))
++    parts.append(_part(ellpoly(top[0], top[1] - 0.02 * H, 0.04 * H, 0.03 * H, 12), z + 0.3, 'gold', 'body'))
++    det.append(_A([top + (0, 0.02 * H), top + (0, 0.2 * H)]))      # the plumb line
++    pans = []
++    for P in (A, B):
++        pb = P + (0, 0.48 * H)
++        det.append(_A([P, pb + (-0.1 * H, 0)]))
++        det.append(_A([P, pb + (0.1 * H, 0)]))
++        parts.append(_part(arc(pb[0], pb[1], 0.13 * H, 0.05 * H, 0, 180, 14), z + 0.2, 'gold', 'body'))
++        pans.append(tuple(pb))
++    hp = _A(pans[0])        # the heart, as a small jar (an object, not a sign)
++    parts.append(_part(_sm([hp + (-0.035 * H, 0), hp + (-0.05 * H, -0.06 * H), hp + (-0.03 * H, -0.1 * H),
++                            hp + (0.03 * H, -0.1 * H), hp + (0.05 * H, -0.06 * H), hp + (0.035 * H, 0)]),
++                       z + 0.3, 'seat', 'heart'))
++    parts.append(_part([hp + (-0.022 * H, -0.1 * H), hp + (0.022 * H, -0.1 * H), hp + (0.028 * H, -0.125 * H),
++                        hp + (-0.028 * H, -0.125 * H)], z + 0.3, 'seat', 'heart'))
++    fp = _A(pans[1])
++    parts.append(_part(_sm([fp + (-0.01 * H, 0), fp + (-0.05 * H, -0.1 * H), fp + (-0.045 * H, -0.2 * H),
++                            fp + (-0.005 * H, -0.23 * H), fp + (0.012 * H, -0.12 * H), fp + (0.012 * H, 0)]),
++                       z + 0.3, 'feather', 'feather'))
++    det.append(_A([fp + (0, 0), fp + (-0.03 * H, -0.2 * H)]))
++    return dict(parts=parts, details=det, x=x, yb=yb, H=H, top=yb - H, pans=pans, beam=(tuple(A), tuple(B)))
++
++
++def kiosk(x, yb, w, h, z=0):
++    """Osiris's kiosk: a shrine of two slender papyrus columns on a dais, cavetto cornice with a row of small bumps"""
++    parts, det = [], []
++    parts.append(_part(cards._rect(x - w / 2 - 20, yb - 22, x + w / 2 + 20, yb), z, 'wood', 'seat'))
++    for cx in (x - w / 2, x + w / 2):
++        parts.append(_part([(cx - 9, yb - 22), (cx + 9, yb - 22), (cx + 7, yb - h + 40), (cx - 7, yb - h + 40)], z,
++                           'wood', 'body'))
++        parts.append(_part(_sm([(cx - 8, yb - h + 42), (cx - 24, yb - h + 16), (cx - 20, yb - h + 6),
++                                (cx + 20, yb - h + 6), (cx + 24, yb - h + 16), (cx + 8, yb - h + 42)]), z + 0.1,
++                           'plant', 'body'))
++    y0 = yb - h + 6
++    parts.append(_part([(x - w / 2 - 30, y0), (x + w / 2 + 30, y0), (x + w / 2 + 40, y0 - 34),
++                        (x - w / 2 - 40, y0 - 34)], z + 0.2, 'gold', 'body'))
++    n = int(w / 26)
++    for k in range(n + 1):
++        bx = x - w / 2 + k * w / n
++        parts.append(_part(_sm([(bx - 8, y0 - 34), (bx - 7, y0 - 46), (bx, y0 - 54), (bx + 7, y0 - 46),
++                                (bx + 8, y0 - 34)]), z + 0.25, 'gold', 'body'))
++    det.append(_A([(x - w / 2 - 34, y0 - 12), (x + w / 2 + 34, y0 - 12)]))
++    return dict(parts=parts, details=det, x=x, yb=yb, inner=(x - w / 2 + 12, y0, x + w / 2 - 12, yb - 22),
++                floor=yb - 22, top=y0 - 54)
++
++
++def offering_table(x, yb, s, z=0):
++    """a pedestal stand with a tray of loaves, a jar and a lotus"""
++    parts, det = [], []
++    parts.append(_part([(x - 0.06 * s, yb), (x + 0.06 * s, yb), (x + 0.03 * s, yb - 0.4 * s), (x + 0.12 * s,
++                        yb - 0.45 * s), (x - 0.12 * s, yb - 0.45 * s), (x - 0.03 * s, yb - 0.4 * s)], z, 'wood', 'body'))
++    for k in range(4):
++        parts.append(_part(ellpoly(x + (k - 1.5) * 0.06 * s, yb - 0.5 * s - (k % 2) * 0.05 * s, 0.035 * s, 0.05 * s,
++                                   12), z + 0.2, 'gold', 'body'))
++    parts.append(_part(_sm([(x - 0.02 * s, yb - 0.55 * s), (x - 0.1 * s, yb - 0.7 * s), (x, yb - 0.76 * s),
++                            (x + 0.1 * s, yb - 0.7 * s), (x + 0.02 * s, yb - 0.55 * s)]), z + 0.3, 'plant', 'body'))
++    return dict(parts=parts, details=det, top=yb - 0.76 * s)
++
++
++def papyrus_clump(x, yb, s, z=0, n=5, seed=2):
++    """papyrus stems with umbels (a plant, not a sign)"""
++    rng = np.random.default_rng(seed)
++    parts, det = [], []
++    for k in range(n):
++        dx = (k - (n - 1) / 2) * 0.09 * s
++        top = (x + dx * 2.2, yb - s * rng.uniform(0.8, 1.0))
++        parts.append(_part(tube(_A([(x + dx, yb), top]), 0.02 * s, 0.012 * s), z, 'plant', 'body'))
++        a = math.atan2(top[1] - yb, top[0] - x - dx)
++        U = _A([(0, 0), (0.1, -0.07), (0.115, -0.03), (0.12, 0.0), (0.115, 0.03), (0.1, 0.07)]) * s
++        parts.append(_part(rot(U, (0, 0), a) + top, z + 0.1, 'plant', 'body'))
++    return dict(parts=parts, details=det)
++
++
++def water(x0, x1, y0, y1, amp=7, per=28, gap=18):
++    """zigzag water lines (pictorial water, as in reliefs) filling the band"""
++    out = []
++    y = y0 + gap / 2
++    k = 0
++    while y < y1:
++        xs = np.arange(x0 + (per / 2 if k % 2 else 0), x1 + 1, per / 2)
++        ys = y + np.where(np.arange(len(xs)) % 2 == 0, -amp / 2, amp / 2)
++        out.append(np.stack([xs, ys], 1))
++        y += gap
++        k += 1
++    return out
++
++
++def merge(*figs):
++    """several figures as one (their parts keep their groups)"""
++    return dict(parts=[p for f in figs for p in f['parts']], details=[d for f in figs for d in f['details']])
++
++
++# =================================================================== outlines (shared by the wall and the papyrus)
++def _outward(P):
++    """per-point outward normals of a closed polygon (resampled)"""
++    N = cards._normals(P)
++    m = np.linspace(0, len(P) - 1, min(9, len(P))).astype(int)
++    probe = P[m] + N[m] * 2.0
++    if stone._inside(probe, P).mean() > 0.5:
++        N = -N
++    return N
++
++
++def outline_runs(parts, step=3.0):
++    """the visible outline runs of a figure: each part's edge except where it lies inside a part of its own or a
++    nearer group. -> [(points, outward normals)]"""
++    gp = [(_A(p[0]), p[1]) for p in parts if p is not None and len(p[0]) >= 3]
++    runs = []
++    for i, (P, g) in enumerate(gp):
++        Q = cards._resample(np.vstack([P, P[:1]]), step)
++        N = _outward(Q)
++        keep = np.ones(len(Q), bool)
++        b0 = Q.min(0) - 1
++        b1 = Q.max(0) + 1
++        for j, (Pj, gj) in enumerate(gp):
++            if j == i or gj < g:
++                continue
++            if (Pj[:, 0].max() < b0[0] or Pj[:, 0].min() > b1[0] or Pj[:, 1].max() < b0[1] or
++                    Pj[:, 1].min() > b1[1]):
++                continue
++            keep &= ~stone._inside(Q, Pj)
++        for a_, b_ in cards._runs(keep):
++            if b_ - a_ >= 3:
++                runs.append((Q[a_:b_], N[a_:b_]))
++    return runs
++
++
++# =================================================================== THE WALL: sunk relief on limestone
++def wall_slab(sk, rect, t0=None, dur=1.0, seed=1, joints=True):
++    """the limestone wall: a pale wash, masonry joints (courses with staggered vertical joints), stains and pits,
++    the raking light (lighter upper left, a shade darker lower right), a worn ink edge."""
++    T0 = cards._t(sk, t0)
++    L = sk.layer
++    rng = np.random.default_rng(seed)
++    x0, y0, x1, y1 = rect
++    O = stone.worn_rect(x0, y0, x1, y1, seed=seed, amp=4.0, r=6, step=40)
++    sk.occ(O, dur=0.2)
++    sk.add(np.vstack([O, O[:1]]), w=2.4, a=0.8, wob=0.4, dur=dur * 0.35)
++    sk.wash(O, LIMESTONE, a=0.75, dur=dur * 0.5, delay=dur * 0.2)
++    sk.wash(O, SAND, a=0.16, dur=dur * 0.5, delay=dur * 0.3)
++    # raking light: a lift toward the upper left, a soft shade toward the lower right
++    sk.wash(_A([(x0, y0), (x0 + (x1 - x0) * 0.62, y0), (x0, y0 + (y1 - y0) * 0.7)]), HIC, a=0.28, dur=dur * 0.5,
++            delay=dur * 0.4)
++    sk.wash(_A([(x1, y1), (x1 - (x1 - x0) * 0.55, y1), (x1, y1 - (y1 - y0) * 0.6)]), UMBERW, a=0.1, dur=dur * 0.5,
++            delay=dur * 0.4)
++    sk.on(L + 0.05)
++    if joints:      # courses of blocks: faint thin joints, the figures are cut across them
++        nrow = max(2, int(round((y1 - y0) / 260)))
++        ys = np.linspace(y0, y1, nrow + 1)[1:-1] + rng.uniform(-14, 14, nrow - 1)
++        yy = [y0] + list(ys) + [y1]
++        for k, y in enumerate(ys):
++            sk.add(smooth((x0 + 4, y), ((x0 + x1) / 2, y + rng.uniform(-2, 2)), (x1 - 4, y + rng.uniform(-2, 2))),
++                   w=1.1, a=0.32, wob=0.6, dur=dur * 0.08)
++        for k in range(len(yy) - 1):
++            xx = x0 + rng.uniform(150, 420)
++            while xx < x1 - 120:
++                sk.add(seg((xx, yy[k] + 3), (xx + rng.uniform(-3, 3), yy[k + 1] - 3)), w=1.1, a=0.3, wob=0.5,
++                       dur=0.06)
++                xx += rng.uniform(380, 640)
++    # stains and small pits
++    for k in range(14):
++        cx, cy = rng.uniform(x0 + 30, x1 - 30), rng.uniform(y0 + 30, y1 - 30)
++        r = rng.uniform(20, 70)
++        sk.items.append(('w', cards._rpoly(cx, cy, r, r * rng.uniform(0.4, 0.9), rng, n=9, jit=0.3), tuple(SAND),
++                         0.18, sk.layer, T0 + dur * rng.uniform(0.3, 0.8), dur * 0.4))
++    for k in range(70):
++        p = (rng.uniform(x0 + 10, x1 - 10), rng.uniform(y0 + 10, y1 - 10))
++        sk.items.append(('s', _A([p, (p[0] + rng.uniform(0.8, 2.4), p[1] + rng.uniform(0.4, 1.6))]),
++                         rng.uniform(1.2, 2.2), rng.uniform(0.2, 0.42), sk.layer, T0 + dur * rng.uniform(0.4, 0.9),
++                         0.04))
++    sk.on(L)
++    sk.t = T0 + dur
++    return dict(rect=rect)
++
++
++def _incised_rule(sk, x0, x1, y, t, d, w=2.0):
++    """an incised horizontal rule: a dark upper lip (shadow) with a lit lower lip"""
++    L = sk.layer
++    sk.items.append(('s', sk.wobble(seg((x0, y), (x1, y + 0.8)), 0.3), w, 0.78, L, t, d))
++    sk.items.append(('w', cards._rect(x0, y - 1, x1, y + 3.5), tuple(HIC), 0.5, L, t + d * 0.6, 0.4))
++
++
++def registers(sk, rect, n=3, t0=None, dur=0.6, ys=None, margin=34):
++    """ruled registers inside rect: n bands separated by double incised rules; ys = explicit band edges.
++    Returns [(y_top, y_base)] (y_base = the ruled baseline the figures stand on)."""
++    T0 = cards._t(sk, t0)
++    x0, y0, x1, y1 = rect
++    xa, xb = x0 + margin, x1 - margin
++    if ys is None:
++        ys = list(np.linspace(y0 + margin, y1 - margin, n + 1))
++    out = []
++    sk.on(sk.layer + 1)
++    k = 0
++    tt = T0
++    for i, y in enumerate(ys):
++        _incised_rule(sk, xa, xb, y, tt, dur / len(ys) * 0.9)
++        if 0 < i < len(ys) - 1:
++            _incised_rule(sk, xa, xb, y + 12, tt + 0.05, dur / len(ys) * 0.9, w=1.6)
++        tt += dur / len(ys)
++    for a, b in zip(ys[:-1], ys[1:]):
++        out.append((a + (12 if a != ys[0] else 0), b))
++    for xv in (xa, xb):     # the panel's side rules
++        sk.items.append(('s', sk.wobble(seg((xv, ys[0]), (xv, ys[-1])), 0.3), 2.0, 0.75, sk.layer, T0, dur * 0.5))
++    sk.on(sk.layer - 1)
++    sk.t = T0 + dur
++    return out
++
++
++def _band(P, N, sel, w, inward=True):
++    """a strip along the run P on the inside (-N) of width w*sel"""
++    I = P - N * (w * sel)[:, None]
++    return np.vstack([P, I[::-1]])
++
++
++def sink(sk, fig, t0=None, dur=1.6, depth=1.0, line=2.0, a=0.88):
++    """cut a figure (or a list of figures) in SUNK RELIEF: the incised outline; inside it the floor a shade below
++    the surface; a shadow inside the upper-left walls of the cut, light on the lower-right walls; inner details as
++    fine incisions. Layers: sk.layer + 2 .. + 2.4."""
++    if isinstance(fig, (list, tuple)):
++        T0 = cards._t(sk, t0)
++        n = len(fig)
++        for k, f in enumerate(fig):
++            sink(sk, f, T0 + dur * k / n, dur / n, depth, line, a)
++        sk.t = T0 + dur
++        return
++    T0 = cards._t(sk, t0)
++    L0 = sk.layer
++    Lw = math.floor(L0) + 2
++    runs = outline_runs(fig['parts'])
++    tot = sum(ink2.plen(P) for P, N in runs) or 1.0
++    t = T0
++    W = 6.5 * depth
++    for P, N in runs:
++        d = dur * 0.6 * ink2.plen(P) / tot
++        face_l = np.clip(N @ LIGHT, 0, 1)          # walls whose edge faces the light: their wall is in shadow
++        face_d = np.clip(-(N @ LIGHT), 0, 1)
++        sk.items.append(('s', sk.wobble(P, 0.3), line, a, Lw + 0.3, t, max(0.03, d)))
++        if face_l.max() > 0.15:      # the deeper, darker lip on the shadowed side
++            for a_, b_ in cards._runs(face_l > 0.25):
++                if b_ - a_ > 2:
++                    sk.items.append(('s', P[a_:b_], line + 1.3, a * 0.9, Lw + 0.3, t + d * a_ / len(P),
++                                     max(0.03, d * (b_ - a_) / len(P))))
++            sk.items.append(('w', _band(P, N, face_l ** 0.8, W), tuple(DARK), 0.42, Lw + 0.1, T0 + dur * 0.55,
++                             dur * 0.35))
++        if face_d.max() > 0.15:
++            sk.items.append(('w', _band(P, N, face_d ** 0.8, W * 0.6), tuple(HIC), 0.55, Lw + 0.15, T0 + dur * 0.6,
++                             dur * 0.35))
++        t += d * 0.95
++    for P, g, r, tg in fig['parts']:       # the sunk floor, a shade below the surface
++        sk.items.append(('w', _A(P), tuple(UMBERW), 0.07, Lw, T0 + dur * 0.5, dur * 0.4))
++    tin = T0 + dur * 0.62
++    dets = fig['details']
++    for D in dets:
++        D = _A(D)
++        if len(D) < 2:
++            continue
++        sk.items.append(('s', sk.wobble(D, 0.25), 1.3, 0.7, Lw + 0.3, tin, max(0.04, dur * 0.05)))
++        tin += dur * 0.3 / max(1, len(dets))
++    sk.t = T0 + dur
++
++
++def text_columns(sk, x0, y0, x1, y1, n, mode='empty', t0=None, dur=0.8, seed=5, w=1.4):
++    """ruled vertical text columns, EMPTY or filled with plain short horizontal dashes (nothing written)"""
++    T0 = cards._t(sk, t0)
++    rng = np.random.default_rng(seed)
++    L = math.floor(sk.layer) + 2.35
++    xs = np.linspace(x0, x1, n + 1)
++    for k, x in enumerate(xs):
++        sk.items.append(('s', sk.wobble(seg((x, y0), (x, y1)), 0.3), w, 0.7, L, T0 + dur * 0.4 * k / n, dur * 0.2))
++        sk.items.append(('w', cards._rect(x + 0.5, y0, x + 3, y1), tuple(HIC), 0.4, L, T0 + dur * 0.5, 0.3))
++    if mode == 'dash':
++        cw = xs[1] - xs[0]
++        for k in range(n):
++            y = y0 + cw * 0.5
++            while y < y1 - cw * 0.3:
++                ww = cw * rng.uniform(0.3, 0.55)
++                cx = (xs[k] + xs[k + 1]) / 2 + rng.uniform(-cw * 0.06, cw * 0.06)
++                sk.items.append(('s', seg((cx - ww / 2, y), (cx + ww / 2, y)), 1.6, 0.6, L,
++                                 T0 + dur * (0.45 + 0.5 * rng.uniform()), 0.05))
++                y += cw * rng.uniform(0.5, 0.8)
++    sk.t = T0 + dur
++
++
++# ------------------------------------------------------------------- wall scenes (each in a band x0..x1, top..base)
++def _sc_king(x0, x1, top, base, cols):
++    H = (base - top) * 0.92 / 0.82 * 0.98
++    H = min(H, (base - top) / 0.96)
++    k = eg_figure(x0 + (x1 - x0) * 0.2, base, H * 1.1, 1, 'human', 'double', 'm', 'staff', seat='throne', beard=True,
++                  hold='crook_flail', hands=((0.24, 0.64), (-0.14, 0.47)))
++    k['details'] = [d for d in k['details']]
++    tab = offering_table(x0 + (x1 - x0) * 0.37, base, H * 0.75)
++    b1 = eg_figure(x0 + (x1 - x0) * 0.52, base, H * 0.95, -1, 'human', None, 'm', 'offer', hold='tray', z=10)
++    b2 = eg_figure(x0 + (x1 - x0) * 0.66, base, H * 0.95, -1, 'human', None, 'f', 'carry', hold='basket', z=20,
++                   hands=((0.13, 0.5), (0.06, 1.07)))
++    b3 = eg_figure(x0 + (x1 - x0) * 0.8, base, H * 0.95, -1, 'human', None, 'm', 'adore', z=30)
++    figs = {'king': k, 'table': tab, 'bearer1': b1, 'bearer2': b2, 'bearer3': b3}
++    colr = (x0 + (x1 - x0) * 0.87, top + 14, x1 - 20, base - 14) if cols else None
++    return figs, colr
++
++
++def _sc_kites(x0, x1, top, base, cols):
++    h = base - top
++    Lb = min((x1 - x0) * 0.42, h * 1.2)
++    cx = (x0 + x1) / 2
++    b = bier(cx, base, Lb, 1)
++    o = mummy(cx, b['top'] - 1, Lb * 0.8, 1, lying=True, z=5)
++    s = Lb * 0.3
++    ky = max(top + s * 0.95, b['top'] - Lb * 0.8 * 0.26 - s * 0.3)
++    k1 = kite(b['head_end'] - Lb * 0.12, ky, s, -1, z=10)
++    k2 = kite(b['foot_end'] + Lb * 0.14, ky, s, 1, z=20)
++    figs = {'bier': b, 'osiris': o, 'kite_head': k1, 'kite_foot': k2}
++    colr = (x0 + 40, top + 14, x0 + (x1 - x0) * 0.2, base - 14) if cols else None
++    return figs, colr
++
++
++def _sc_nedyt(x0, x1, top, base, cols):
++    h = base - top
++    w = x1 - x0
++    H = min(h * 0.86, w * 0.42)
++    o = mummy(x0 + w * 0.45, base - 2, H * 0.95, -1, lying=True, crown=None)
++    xs = np.vstack([P for P, *_ in o['parts']])[:, 0]
++    isis = eg_figure(xs.min() - H * 0.2, base, H, 1, 'human', 'isis', 'f', 'mourn', seat='kneel', z=10)
++    neph = eg_figure(xs.max() + H * 0.2, base, H, -1, 'human', 'nephthys', 'f', 'mourn', seat='kneel', z=20)
++    pc = papyrus_clump(x0 + w * 0.9, base, h * 0.55, z=30)
++    pc['details'] += water(x0 + w * 0.82, x1 - 8, base - h * 0.12, base - 4, amp=6, per=24, gap=14)
++    figs = {'osiris': o, 'isis': isis, 'nephthys': neph, 'papyrus': pc}
++    colr = (x0 + 30, top + 14, x0 + w * 0.07, base - 14) if cols else None
++    return figs, colr
++
++
++def _sc_trial(x0, x1, top, base, cols):
++    h = base - top
++    H = h * 0.8
++    w = x1 - x0
++    geb = eg_figure(x0 + w * 0.78, base, H * 1.05, -1, 'human', 'red', 'm', 'staff', seat='throne', beard=True,
++                    hold='staff', z=0)
++    thoth = eg_figure(x0 + w * 0.6, base, H, -1, 'ibis', None, 'm', 'write', hold='palette', z=10)
++    seth = eg_figure(x0 + w * 0.42, base, H, -1, 'set', None, 'm', 'bound', seat='kneel', z=20)
++    horus = eg_figure(x0 + w * 0.27, base, H, 1, 'falcon', 'double', 'm', 'lead', hold='rope', z=30)
++    figs = {'geb': geb, 'thoth': thoth, 'set': seth, 'horus': horus}
++    colr = (x0 + 40, top + 14, x0 + w * 0.15, base - 14) if cols else None
++    return figs, colr
++
++
++def _sc_offering(x0, x1, top, base, cols):
++    h = base - top
++    H = min(h * 0.7, (x1 - x0) * 0.2)
++    w = x1 - x0
++    spec = [('m', 'offer', 'tray', None), ('f', 'carry', 'basket', ((0.13, 0.5), (0.06, 1.07))),
++            ('m', 'carry', 'jar', ((0.13, 0.5), (-0.1, 0.99))), ('f', 'adore', None, None), ('m', 'offer', 'tray', None)]
++    figs = {}
++    for k, (sx, pose, hold, hands) in enumerate(spec):
++        figs['bearer%d' % (k + 1)] = eg_figure(x0 + w * (0.17 + 0.15 * k), base, H, 1, 'human', None, sx, pose,
++                                               hold=hold, hands=hands, z=10 * k)
++    colr = (x0 + w * 0.88, top + 14, x1 - 30, base - 14) if cols else None
++    return figs, colr
++
++
++SCENES = {'king': _sc_king, 'kites': _sc_kites, 'nedyt': _sc_nedyt, 'trial': _sc_trial, 'offering': _sc_offering}
++
++
++def wall(sk, variant='empty', t0=0.0, dur=5.0, rect=(40, 30, 1880, 1050), seed=1, cols=True, col_mode='empty'):
++    """the limestone wall in sunk relief (S1); see the module docstring for variants and anchors"""
++    T0 = cards._t(sk, t0)
++    L = sk.layer
++    x0, y0, x1, y1 = rect
++    wall_slab(sk, rect, T0, dur * 0.22, seed=seed)
++    if variant == 'empty':
++        regs = registers(sk, rect, 3, T0 + dur * 0.2, dur * 0.12)
++        names = ['king', None, 'kites']
++    elif variant in ('king', 'offering'):     # two registers: the scene over a procession of bearers
++        regs = registers(sk, rect, 2, T0 + dur * 0.2, dur * 0.1)
++        names = [variant, 'offering']
++    else:
++        regs = registers(sk, rect, 1, T0 + dur * 0.2, dur * 0.08)
++        names = [variant]
++    out = dict(rect=rect, registers=regs, figs={})
++    sk.on(L)
++    t = T0 + dur * 0.34
++    per = dur * 0.6 / max(1, sum(1 for n in names if n))
++    for (top, base), nm in zip(regs, names):
++        if nm is None:
++            out['empty'] = (x0 + 34, top, x1 - 34, base)
++            continue
++        figs, colr = SCENES[nm](x0 + 34, x1 - 34, top, base, cols)
++        if colr:
++            ncol = max(2, int((colr[2] - colr[0]) / 58))
++            text_columns(sk, colr[0], colr[1], colr[2], colr[3], ncol, col_mode, t, per * 0.25, seed=seed + 3)
++        sink(sk, list(figs.values()), t + per * 0.1, per * 0.9)
++        out['figs'].update(figs)
++        t += per
++    sk.on(L)
++    sk.t = T0 + dur
++    return out
++
++
++def empty_register(sk, t0=0.0, dur=5.0, rect=(40, 30, 1880, 1050), seed=1, cols=True):
++    """THE EMPTY REGISTER (design 4): three registers; upper: the king enthroned; middle: dressed stone with nothing
++    cut in it; lower: two kites over the bier. Returns wall() anchors, 'empty' = the middle band's rect."""
++    return wall(sk, 'empty', t0, dur, rect, seed, cols)
++
++
++# =================================================================== THE PAPYRUS skin (S9 tribunal, S11 Duat)
++def _torn(xa, xb, y, rng, amp=5.0, step=14.0, bites=3):
++    """a torn horizontal edge from xa to xb near y (small jitter and a few deeper bites)"""
++    xs = np.arange(xa, xb + step, step)
++    ys = y + np.cumsum(rng.normal(0, amp * 0.35, len(xs)))
++    ys = y + (ys - y) * 0.5 + rng.uniform(-amp, amp, len(xs)) * 0.4
++    ys = np.clip(ys, y - amp * 1.6, y + amp * 1.6)
++    for k in range(bites):
++        c = rng.uniform(xa, xb)
++        ys += 3.2 * amp * np.exp(-((xs - c) / rng.uniform(25, 60)) ** 2) * rng.choice([-1, 1])
++    return np.stack([xs, ys], 1)
++
++
++def papyrus_ground(sk, x0, x1, y0, y1, t0=None, dur=1.2, seed=1, umber=0.0, borders=True, joins=True):
++    """a long papyrus strip: ground wash, crossed fibres (horizontal over vertical), sheet joins, torn top and bottom
++    edges and ragged ends, a soft shadow under it, two painted border rules. Returns {'rect', 'inner' (inside the
++    border rules), 'outline'}."""
++    T0 = cards._t(sk, t0)
++    L = sk.layer
++    rng = np.random.default_rng(seed)
++    top = _torn(x0, x1, y0, rng, 5, 16, max(2, int((x1 - x0) / 900)))
++    bot = _torn(x0, x1, y1, rng, 5, 16, max(2, int((x1 - x0) / 900)))[::-1]
++    right = np.stack([x1 + rng.uniform(-6, 6, 12), np.linspace(y0, y1, 12)], 1)
++    left = np.stack([x0 + rng.uniform(-6, 6, 12), np.linspace(y1, y0, 12)], 1)
++    O = np.vstack([top, right, bot, left])
++    sk.on(L)
++    sk.wash(O + (6, 9), UMBERW, a=0.22, dur=dur * 0.4)
++    sk.occ(O, dur=0.15)
++    sk.add(np.vstack([O, O[:1]]), w=1.6, a=0.55, wob=0.3, dur=dur * 0.3)
++    sk.wash(O, PAPYRUS, a=0.8, dur=dur * 0.5, delay=dur * 0.1)
++    if umber > 0:
++        sk.wash(O, UMBERW, a=min(0.9, umber), dur=dur * 0.5, delay=dur * 0.15)
++    sk.on(L + 1)
++    ta = T0 + dur * 0.3
++    fa = 0.1 + 0.08 * min(1.0, umber)
++    x = x0 + rng.uniform(0, 9)
++    while x < x1:                                                 # the under layer: vertical fibres (faint, uneven)
++        ya, yb_ = y0 + rng.uniform(2, 60), y1 - rng.uniform(2, 60)
++        sk.items.append(('s', _A([(x, ya), (x + rng.uniform(-3, 3), yb_)]), rng.uniform(0.7, 1.5),
++                         fa * 0.6 * rng.uniform(0.2, 1.0), sk.layer, ta + dur * 0.2 * rng.uniform(), 0.15))
++        x += rng.uniform(5, 22)
++    y = y0 + 5
++    while y < y1 - 3:                                             # the top layer: horizontal fibres, uneven strips
++        xa = x0 + rng.uniform(0, 60)
++        while xa < x1 - 20:
++            xb = min(x1 - 4, xa + rng.uniform(200, 1100))
++            yy = y + rng.uniform(-1.5, 1.5)
++            sk.items.append(('s', _A([(xa, yy), ((xa + xb) / 2, yy + rng.uniform(-1.5, 1.5)), (xb, yy)]),
++                             rng.uniform(0.7, 1.9), fa * rng.uniform(0.25, 1.0), sk.layer,
++                             ta + dur * 0.3 * rng.uniform(), 0.15))
++            xa = xb + rng.uniform(10, 120)
++        y += rng.uniform(3.5, 12)
++    if joins:       # sheet joins (kollemata): a slightly darker overlap band
++        for xj in np.arange(x0 + rng.uniform(500, 900), x1 - 200, rng.uniform(1000, 1250)):
++            sk.items.append(('w', cards._rect(xj, y0 + 4, xj + 22, y1 - 4), tuple(SAND), 0.35, sk.layer,
++                             ta + dur * 0.3, 0.4))
++            sk.items.append(('s', _A([(xj, y0 + 6), (xj + 1, y1 - 6)]), 1.0, 0.25, sk.layer, ta + dur * 0.3, 0.2))
++    inner = (x0 + 20, y0 + 22, x1 - 20, y1 - 22)
++    if borders:     # two painted border rules (an ochre band between two thin ink lines), top and bottom
++        sk.on(L + 2)
++        for yb_, sgn in ((y0 + 16, 1), (y1 - 16, -1)):
++            sk.items.append(('w', cards._rect(x0 + 16, yb_ - 4, x1 - 16, yb_ + 4), tuple(OCHRE), 0.6, sk.layer,
++                             T0 + dur * 0.55, 0.4))
++            for dy in (-5, 5):
++                sk.items.append(('s', sk.wobble(seg((x0 + 16, yb_ + dy), (x1 - 16, yb_ + dy)), 0.4), 1.3, 0.75,
++                                 sk.layer, T0 + dur * 0.5, dur * 0.4))
++        inner = (x0 + 20, y0 + 30, x1 - 20, y1 - 30)
++    sk.on(L)
++    sk.t = T0 + dur
++    return dict(rect=(x0, y0, x1, y1), inner=inner, outline=O)
++
++
++def _paint_col(role):
++    return ROLE.get(role) or None
++
++
++def fig_items(fig, L, line=2.4, a=0.95, neat=False):
++    """a flat painted figure as dynamic items (paper fill per depth group, its paint, ink fills, then the outline)"""
++    out = []
++    groups = sorted(set(p[1] for p in fig['parts']))
++    rank = {g: k for k, g in enumerate(groups)}
++    for P, g, role, tag in fig['parts']:
++        Ls = L + 0.1 + min(0.6, rank[g] * 0.02)
++        out.append(('f', P, 1.0, Ls))
++        c = _paint_col(role)
++        if c:
++            col, al = c
++            if col == 'ink':
++                out.append(('k', P, al, Ls))
++            else:
++                out.append(('w', P, tuple(col), al, Ls))
++    for P, N in outline_runs(fig['parts'], 3.0 if not neat else 2.5):
++        out.append(('s', P, line, a, L + 0.8))
++    for D in fig['details']:
++        if len(D) >= 2:
++            out.append(('s', _A(D), line * 0.55, a * 0.85, L + 0.8))
++    return out
++
++
++def paint(sk, fig, t0=None, dur=1.2, line=2.4, neat=False):
++    """paint a figure (or a list) flat on the papyrus: each part gets its paper fill at the moment its outline begins
++    (no translucent figures), the outline inks in, then the flat colour floods in. Layers sk.layer + 0.1 .. + 0.8."""
++    if isinstance(fig, (list, tuple)):
++        T0 = cards._t(sk, t0)
++        for k, f in enumerate(fig):
++            paint(sk, f, T0 + dur * k / len(fig), dur / len(fig), line, neat)
++        sk.t = T0 + dur
++        return
++    T0 = cards._t(sk, t0)
++    L = math.floor(sk.layer)
++    its = fig_items(fig, L, line, neat=neat)
++    strokes = [it for it in its if it[0] == 's']
++    tot = sum(ink2.plen(it[1]) for it in strokes) or 1.0
++    t = T0 + 0.02
++    for it in its:
++        if it[0] == 'f':
++            sk.items.append(it + (T0, 0.08))
++        elif it[0] in ('w', 'k'):
++            sk.items.append(it + (T0 + dur * 0.55, dur * 0.4))
++        else:
++            d = dur * 0.55 * ink2.plen(it[1]) / tot
++            sk.items.append(('s', sk.wobble(it[1], 0.3), it[2], it[3], it[4], t, max(0.03, d)))
++            t += d * 0.92
++    sk.t = T0 + dur
++
++
++def rig(**base):
++    """a figure builder for puppets: rig(x=.., yb=.., H=.., head='set', ...)(**overrides) -> eg_figure(...)
++    (mummy=True builds mummy(...) instead)"""
++    def b(**k):
++        kw = dict(base, **k)
++        if kw.pop('mummy', False):
++            kw.pop('hands', None); kw.pop('head_tilt', None)
++            return mummy(**kw)
++        return eg_figure(**kw)
++    return b
++
++
++def puppet(builder, L, motion='argue', t_on=0.0, period=1.6, amp=1.0, t_off=None, line=2.4):
++    """shadow-puppet motion for S.dyn: f(u) -> items. motion: 'argue' | 'nod' | 'lean' | 'walk' | 'turn' | 'rise',
++    combined with '+'. The figure is drawn solid from its first frame; motion runs from t_on (to t_off)."""
++    ms = motion.split('+')
++
++    def f(u):
++        k = {}
++        uu = u - t_on
++        if t_off is not None:
++            uu = min(uu, t_off - t_on)
++        on = uu > 0
++        ph = 2 * math.pi * max(0.0, uu) / period
++        base = builder()
++        if 'argue' in ms and on:
++            s_ = 0.5 - 0.5 * math.cos(ph)
++            k['hands'] = ((0.36 - 0.06 * s_ * amp, 0.8 - 0.18 * s_ * amp), POSES.get('stand')[1])
++        if 'nod' in ms and on:
++            k['head_tilt'] = 0.14 * amp * max(0.0, math.sin(ph))
++        if 'turn' in ms and on:
++            k['face'] = -base['face']
++        fig = builder(**k) if k else base
++        parts, det = fig['parts'], fig['details']
++        dx, dy, ang = 0.0, 0.0, 0.0
++        if 'walk' in ms and on:
++            dx = amp * uu * base['face']
++            dy = -abs(math.sin(ph)) * 4
++        if 'lean' in ms and on:
++            ang = 0.06 * amp * math.sin(ph) * base['face']
++        if 'rise' in ms and on:
++            dy = -0.12 * base['H'] * max(0.0, math.sin(min(math.pi, ph / 2)))
++        if dx or dy or ang:
++            c = (base['x'], base['yb'])
++            tf = (lambda P: rot(P, c, ang) + (dx, dy)) if ang else (lambda P: _A(P) + (dx, dy))
++            fig = dict(fig, parts=[(tf(P), g, r, t) for P, g, r, t in parts], details=[tf(d) for d in det])
++        return fig_items(fig, L, line)
++    return f
++
++
++def _boat(x, yb, Lb, face=1, z=0):
++    """a papyrus skiff / ferry: long hull curving up at both ends (papyrus-bundle ends)"""
++    L = lambda pts: _L([(u - 0.5, v) for u, v in pts], x, yb, Lb, face)
++    hull = [(0.0, 0.2), (0.06, 0.1), (0.2, 0.02), (0.8, 0.02), (0.94, 0.1), (1.02, 0.24), (1.0, 0.25), (0.9, 0.14),
++            (0.8, 0.09), (0.2, 0.09), (0.08, 0.15), (0.02, 0.22)]
++    det = [L([(u, 0.03), (u - 0.01, 0.09)]) for u in np.linspace(0.18, 0.82, 9)]
++    return dict(parts=[_part(L(_sm(hull)), z, 'wood', 'body')], details=det, deck=yb - 0.09 * Lb, x=x, yb=yb,
++                bow=tuple(L([(1.0, 0.24)])[0]))
++
++
++def _water_band(sk, x0, x1, y0, y1, t, d, umber=False):
++    sk.items.append(('w', cards._rect(x0, y0, x1, y1), tuple((130, 140, 130)), 0.45, sk.layer, t, d))
++    for P in water(x0 + 10, x1 - 10, y0 + 4, y1 - 2, amp=6, per=26, gap=13):
++        sk.items.append(('s', P, 1.4, 0.6, sk.layer + 0.3, t, d * 0.6))
++
++
++TRIBUNAL_GODS = [('human', 'feather', 'm'), ('human', 'double', 'm'), ('human', 'hathor', 'f'), ('human', 'white', 'm'),
++                 ('human', None, 'f'), ('human', 'red', 'f'), ('falcon', 'feather', 'm'), ('jackal', None, 'm')]
++
++
++def tribunal(sk, variant='bench', t0=0.0, dur=6.0, x0=0, y0=250, width=3000, layer=None, litigants=True, seed=3,
++             h=580):
++    """S9, the tribunal on the papyrus strip (see the module docstring)"""
++    T0 = cards._t(sk, t0)
++    L = sk.layer if layer is None else layer
++    sk.on(L)
++    x1, y1 = x0 + width, y0 + h
++    G = papyrus_ground(sk, x0, x1, y0, y1, T0, dur * 0.25, seed=seed)
++    base = y1 - 64
++    sk.on(L + 2)
++    sk.items.append(('s', sk.wobble(seg((x0 + 40, base), (x1 - 40, base)), 0.4), 2.0, 0.85, L + 2, T0 + dur * 0.22,
++                     dur * 0.1))
++    H = (base - y0 - 70) / 1.32
++    out = dict(strip=(x0, y0, x1, y1), base=base, ground=G, gods=[], litigants={}, builders={})
++    figs = []
++    if variant == 'bench':
++        n = len(TRIBUNAL_GODS)
++        sp = H * 0.42
++        xb0 = x0 + 260
++        bench_x1 = xb0 + sp * (n - 1) + H * 0.16
++        bench = _part(cards._rect(xb0 - H * 0.22, base - 0.31 * H, bench_x1, base), -5, 'seat', 'seat')
++        bench_f = dict(parts=[bench], details=[seg((xb0 - H * 0.2, base - 0.27 * H), (bench_x1 - 6, base - 0.27 * H))])
++        figs.append(bench_f)
++        for k, (hd, cr, sx) in enumerate(TRIBUNAL_GODS):
++            gx = xb0 + sp * k
++            f = eg_figure(gx, base, H * 0.94, 1, hd, cr, sx, 'stand', seat='bench', beard=(sx == 'm' and hd == 'human'),
++                          hands=((0.2, 0.42), (0.1, 0.4)), z=10 * k)
++            figs.append(f)
++            out['gods'].append((gx, f['head'][1]))
++            out['builders']['god%d' % k] = rig(x=gx, yb=base, H=H * 0.94, face=1, head=hd, crown=cr, sex=sx,
++                                               seat='bench', hands=((0.2, 0.42), (0.1, 0.4)))
++        rx = bench_x1 + H * 0.42
++        ra = eg_figure(rx, base, H * 1.18, 1, 'ra', None, 'm', 'staff', seat='throne', hold='staff', z=100)
++        figs.append(ra)
++        out['ra'] = (rx, ra['head'][1])
++        out['gods'].append(out['ra'])
++        out['builders']['ra'] = rig(x=rx, yb=base, H=H * 1.18, face=1, head='ra', pose='staff', seat='throne',
++                                    hold='staff')
++        lx = rx + H * 0.9
++        spec = [('thoth', dict(head='ibis', pose='write', hold='palette')),
++                ('isis', dict(head='human', crown='isis', sex='f', pose='adore')),
++                ('horus', dict(head='falcon', crown='double', pose='argue')),
++                ('set', dict(head='set', pose='argue'))]
++        for k, (nm, kw) in enumerate(spec):
++            xx = lx + k * H * 0.55 + (H * 0.35 if nm == 'set' else 0)
++            out['litigants'][nm] = (xx, base, H)
++            out['builders'][nm] = rig(x=xx, yb=base, H=H, face=-1, z=200 + 10 * k, **kw)
++            if litigants:
++                figs.append(out['builders'][nm]())
++        xe = lx + 4 * H * 0.55 + H * 0.4
++        out['cam_path'] = [(x0 + 960, (y0 + y1) / 2), ((xb0 + rx) / 2, (y0 + y1) / 2), (rx, (y0 + y1) / 2),
++                           (min(x1 - 960, xe - 400), (y0 + y1) / 2)]
++    else:   # the island in the river, the gods' pavilion, the ferry with the ferryman and the old woman
++        wy0 = base - 26
++        _water_band(sk, x0 + 30, x1 - 30, wy0, y1 - 26, T0 + dur * 0.25, dur * 0.15)
++        ix0, ix1 = x0 + width * 0.45, x0 + width * 0.95
++        isl = _A([(ix0, wy0 + 10), (ix0 + 160, base - 56), (ix1 - 160, base - 56), (ix1, wy0 + 10)])
++        figs.append(dict(parts=[_part(_sm(isl), -6, 'seat', 'seat')], details=[]))
++        ib = base - 52
++        out['island'] = (ix0, ib, ix1)
++        kx = (ix0 + ix1) / 2 + 80
++        pav = kiosk(kx, ib, H * 2.6, H * 1.12, z=-4)
++        figs.append(pav)
++        for k in range(5):
++            gx = kx - H * 1.1 + k * H * 0.48
++            hd, cr, sx = TRIBUNAL_GODS[k] if k else ('ra', None, 'm')
++            f = eg_figure(gx, pav['floor'], H * 0.78, -1, hd, cr, sx, seat='throne' if k == 0 else 'bench',
++                          hands=((0.2, 0.42), (0.1, 0.4)), z=10 * k)
++            figs.append(f)
++            out['gods'].append((gx, f['head'][1]))
++        fx = x0 + width * 0.2
++        bt = _boat(fx, wy0 + 16, H * 1.5, 1, z=40)
++        figs.append(bt)
++        out['ferry'] = (fx, bt['deck'])
++        fm = eg_figure(fx - H * 0.35, bt['deck'], H * 0.9, 1, 'human', None, 'm', 'spear', hold='spear', z=50,
++                       hands=((0.3, 0.75), (0.18, 0.62)))
++        ow = eg_figure(fx + H * 0.25, bt['deck'], H * 0.85, 1, 'human', None, 'f', 'staff', hold='staff', z=60,
++                       head_tilt=0.15)
++        figs += [fm, ow]
++        out['litigants'] = {'ferryman': (fx - H * 0.35, bt['deck'], H * 0.9), 'old_woman': (fx + H * 0.25, bt['deck'],
++                                                                                         H * 0.85)}
++        out['builders']['old_woman'] = rig(x=fx + H * 0.25, yb=bt['deck'], H=H * 0.85, face=1, sex='f', pose='staff',
++                                           hold='staff', head_tilt=0.15, z=60)
++        out['cam_path'] = [(fx, (y0 + y1) / 2), ((fx + ix0) / 2, (y0 + y1) / 2), (kx, (y0 + y1) / 2)]
++    sk.on(L + 4)
++    paint(sk, figs, T0 + dur * 0.32, dur * 0.66)
++    sk.on(L)
++    sk.t = T0 + dur
++    return out
++
++
++def duat(sk, variant='hall', t0=0.0, dur=6.0, x0=0, y0=200, width=3600, neat=True, layer=None, seed=4, h=None,
++         umber=0.5):
++    """S11, the Duat and the Hall of Two Truths on the papyrus, umber (see the module docstring)"""
++    h = h or (300 if variant == 'judges' else 680)
++    T0 = cards._t(sk, t0)
++    L = sk.layer if layer is None else layer
++    sk.on(L)
++    x1, y1 = x0 + width, y0 + h
++    G = papyrus_ground(sk, x0, x1, y0, y1, T0, dur * 0.22, seed=seed, umber=umber)
++    ix0, iy0, ix1, iy1 = G['inner']
++    base = iy1 - 18
++    jb = iy0 + 150                      # the judges' strip baseline
++    sk.on(L + 2)
++    for yy in ((jb, base) if variant != 'judges' else (jb,)):
++        sk.items.append(('s', sk.wobble(seg((ix0 + 10, yy), (ix1 - 10, yy)), 0.3), 1.8, 0.85, L + 2,
++                         T0 + dur * 0.2, dur * 0.1))
++    out = dict(strip=(x0, y0, x1, y1), base=base, ground=G, judges_base=jb)
++    sk.on(L + 4)
++    # the forty-two judges, inking in left to right
++    jx0, jx1 = ix0 + 60, ix1 - 60
++    xs = np.linspace(jx0, jx1, 42)
++    jH = min(120, (jb - iy0 - 12) / 0.8)
++    judges = [judge(xj, jb, jH, -1 if variant != 'judges' else -1, z=k) for k, xj in enumerate(xs)]
++    tj = T0 + dur * (0.3 if variant != 'judges' else 0.25)
++    paint(sk, judges, tj, dur * (0.3 if variant != 'judges' else 0.7), line=1.8, neat=neat)
++    out['judges_x0'], out['judges_x1'] = jx0, jx1
++    if variant == 'judges':
++        out['cam_path'] = [(x0 + 960, (y0 + jb) / 2 + 200), (x1 - 960, (y0 + jb) / 2 + 200)]
++        sk.on(L)
++        sk.t = T0 + dur
++        return out
++    H = (base - jb - 40) / 1.25
++    figs = []
++    if variant == 'hall':
++        hx = x0 + width * 0.12
++        figs.append(eg_figure(hx + H * 0.45, base, H, 1, 'falcon', 'double', 'm', 'lead', z=10,
++                              hands=((0.32, 0.55), (-0.14, 0.47))))
++        figs.append(eg_figure(hx + H * 0.08, base, H * 0.96, 1, 'human', None, 'm', 'adore', z=0))
++        out['horus'] = (hx + H * 0.45, base, H)
++        out['ani'] = (hx + H * 0.08, base, H * 0.96)
++        sx_ = x0 + width * 0.45
++        figs.append(eg_figure(sx_ - H * 0.42, base, H, 1, 'jackal', None, 'm', 'offer', seat='kneel', z=20,
++                              hands=((0.3, 0.62), (0.24, 0.56))))
++        sc = scale_fig(sx_, base, H * 0.95, 0.0, z=30)
++        figs.append(sc)
++        out['scale'] = (sx_, base, H * 0.95)
++        out['ammit'] = (sx_ + H * 0.55, base)
++        figs.append(eg_figure(sx_ + H * 1.05, base, H, -1, 'ibis', None, 'm', 'write', hold='palette', z=40))
++        out['thoth'] = (sx_ + H * 1.05, base, H)
++        kx = x0 + width * 0.8
++    else:
++        kx = x0 + width * 0.5
++    kw_ = H * 1.5
++    ks = kiosk(kx, base, kw_, H * 1.18, z=60)
++    figs.append(ks)
++    osi = mummy(kx - H * 0.12, ks['floor'], H * 0.95, -1, seated=True, crown='atef', z=70)
++    figs.append(osi)
++    figs.append(eg_figure(kx + H * 0.35, ks['floor'], H * 0.86, -1, 'human', 'isis', 'f', 'adore', z=80,
++                          hands=((0.26, 0.8), (-0.12, 0.47))))
++    figs.append(eg_figure(kx + H * 0.6, ks['floor'], H * 0.86, -1, 'human', 'nephthys', 'f', 'adore', z=90,
++                          hands=((0.26, 0.8), (-0.12, 0.47))))
++    out['kiosk'] = (kx, base, kw_, H * 1.18)
++    out['osiris'] = (kx - H * 0.12, ks['floor'], H * 0.95)
++    paint(sk, figs, T0 + dur * 0.4, dur * 0.58, neat=neat)
++    cy = (y0 + y1) / 2
++    out['cam_path'] = ([(x0 + 960, cy), (out['scale'][0], cy), (min(x1 - 960, kx), cy)] if variant == 'hall'
++                       else [(kx, cy)])
++    sk.on(L)
++    sk.t = T0 + dur
++    return out
