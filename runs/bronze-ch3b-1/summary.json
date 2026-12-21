@@ -1,0 +1,11 @@
+{
+  "label": "bronze-ch3b-1",
+  "model": "opus",
+  "cost_usd": 4.199474800000001,
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 62,
+  "duration_ms": 982074,
+  "session_id": "53b26a06-2cf9-4808-8ea1-8294459f84ca",
+  "permission_denials": 0
+}
