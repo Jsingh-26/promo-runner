@@ -1,0 +1,11 @@
+{
+  "label": "bronze-script-1",
+  "model": "opus",
+  "cost_usd": 4.521395200000001,
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 55,
+  "duration_ms": 1043543,
+  "session_id": "dbe665e6-37a9-4fed-b138-06ea4865b431",
+  "permission_denials": 0
+}
