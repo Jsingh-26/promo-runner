@@ -1,0 +1,11 @@
+Promo credit: $72.01 as of 2026-12-17T20:45:00Z; spent since $49.50 in 11 runs; left about $22.51
+  2026-12-21T15:53:59.959Z  bronze-script-1  opus  $4.52
+  2026-12-21T16:04:14.416Z  bronze-kit-board-1  opus  $4.83
+  2026-12-21T16:04:59.267Z  bronze-kit-props-1  opus  $4.54
+  2026-12-21T16:06:15.724Z  bronze-kit-sets-1  opus  $5.52
+  2026-12-21T16:16:25.501Z  osiris-script-2  opus  $3.33
+  2026-12-21T16:19:50.123Z  osiris-kit-cast  opus  $6.08
+  2026-12-21T16:20:21.922Z  osiris-kit-wall-cards  opus  $6.88
+  2026-12-21T16:20:57.968Z  osiris-kit-sets  opus  $4.65
+  2026-12-21T16:23:18.457Z  osiris-kit-props  opus  $4.55
+  2026-12-21T16:53:27.636Z  bronze-ch7-1  opus  $4.58
