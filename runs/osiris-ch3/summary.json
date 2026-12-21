@@ -1,0 +1,11 @@
+{
+  "label": "osiris-ch3",
+  "model": "opus",
+  "cost_usd": 0,
+  "is_error": true,
+  "subtype": null,
+  "num_turns": null,
+  "duration_ms": null,
+  "session_id": null,
+  "permission_denials": 0
+}
