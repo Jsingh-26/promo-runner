@@ -1,0 +1,11 @@
+{
+  "label": "osiris-ch3b",
+  "model": "opus",
+  "cost_usd": 3.721807599999999,
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 59,
+  "duration_ms": 788180,
+  "session_id": "1f9ca50d-bf9b-415f-ba16-c56fec7e66c8",
+  "permission_denials": 0
+}
