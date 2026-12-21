@@ -1,0 +1,641 @@
+diff --git a/films/osiris/plan/checks.md b/films/osiris/plan/checks.md
+new file mode 100644
+index 0000000..6ca6870
+--- /dev/null
++++ b/films/osiris/plan/checks.md
+@@ -0,0 +1,140 @@
++# Checks: Myths in Ink film 3 (osiris), writer's pass, 21 December 2026
++
++Access note: sacred-texts.com, africa.upenn.edu and the fetch tool's copy of penelope.uchicago.edu were blocked
++(Cloudflare check, 403, expired certificate). Every quotation was instead re-read on a full-text copy of the SAME
++translation and edition at the URLs given below (penelope fetched directly; Breasted 1912 and Budge's Papyrus of Ani
++1913 from archive.org's OCR text; Budge's Legends of the Gods from Project Gutenberg; Macaulay from Lexundria, which the
++design says agrees word for word with sacred-texts). The card builder should still eyeball each card against the page.
++
++## (a) The [verify] items
++
++| Item (design) | What I checked, where | Result | How the script words it |
++|---|---|---|---|
++| p28 Ikhernofret: the Abydos festival passes over the killing | Breasted 1912, pp. 287-288 (archive.org/details/developmentofrel00breauoft): "Ikhernofret, like Herodotus, passes over the death of the god in silence. It was a thing too sacred to be described." He is "an officer of Sesostris III"; the stone is "now preserved in Berlin"; acts include the procession, the fight around the god's barque, the burial. | Confirmed (Breasted, PD; Lichtheim I not available to me). | p28: "About eighteen fifty before Christ, a royal official described the yearly rites at Abydos on his memorial stone: the procession, the fight around the god's boat, the burial. Of the death, he says nothing." |
++| p39 "sixteen" pieces (Dendera lists) | Could not confirm from any page I could read (Wikipedia "Osiris myth" gives "as many as 42", one per nome). | Not confirmed: DROPPED. | p39: "fourteen pieces in Plutarch, twenty-six in the Greek historian Diodorus, and in some Egyptian lists forty-two, one for each province." Versions table: 14 / 26 / up to 42. |
++| p45 Herodotus 2.156 on the floating island | Lexundria, Macaulay: https://lexundria.com/hdt/2.156/mcly : "it is said by the Egyptians that this island is a floating island. I myself did not see it either floating about or moved from its place". The island is in a lake by the temple at Buto, and the story is that it hid the son of Osiris from Typhon. | Confirmed. | p45 paraphrase: "told that it floated; that was how it hid the child. He notes, a little drily, that he never saw it floating about or moved from its place." (Buto not named aloud.) |
++| p53 find date of Papyrus Chester Beatty I | Wikipedia "The Contendings of Horus and Seth" and "Chester Beatty Papyri" (en.wikipedia.org): published by Oxford University Press in 1931; provenance Thebes; now in the Chester Beatty Library, Dublin. No reliable find date seen. | Find date not stated. | p53: "written at Thebes under Ramesses the Fifth, about eleven forty-seven before Christ ... published in nineteen thirty-one and is now in Dublin." |
++| p81 Philae closed in the 530s | Wikipedia "Philae": "According to the sixth-century historian Procopius, the temple was closed down officially in AD 537 by ... Narses ... by order of ... Justinian I"; its importance is questioned (Dijkstra 2008). | Confirmed as the traditional date. | p81: "The last, it is said, was the temple of Isis at Philae, shut in the five hundred and thirties." Card: "Philae, closed c. 537 CE (Procopius)". |
++| p23 "no banquet, no chest in any Egyptian text" (design cites Griffiths, Pinch) | Breasted 1912, p. 25: "there is no trace in the Egyptian sources of Plutarch's story of the chest". | Confirmed. | p23: "Scholars have pointed this out for over a century: nothing like it survives from Egypt itself." |
++| p24 Nedyt location | Breasted 1912 p. 26 n.: "Nedyt was conceived as near Abydos even in the Pyramid Texts". | Confirmed as a hedge. | "Nedyt may have been near Abydos." |
++| p46 Metternich Stela | Wikipedia "Metternich Stela" (Met Museum 50.85): c. 380-342 BCE (Nectanebo II); water poured over it for healing; Set has the child poisoned by a scorpion; Isis calls to Ra, who sends Thoth. | Confirmed (design's "c. 360 BCE" falls in range; card keeps it). | p46 as written. The "sun's boat stops" detail is from general knowledge of the stela text (Budge 1912 tells it); worded simply. |
++| p42 conception (Hymn) and Plutarch's order of events | Plutarch 18 has Horus already being reared at Buto when the body is found. | Note only. | p38 says only that Isis "hides it in a lonely place" (not "the Delta marshes"), so Plutarch is not misreported; the conception (p42) is tagged HYMN. |
++| Chapter V facts (Contendings), all parts | Not checked against Lichtheim II (no access this session). Plot points checked against the Wikipedia summary and general knowledge of the text: 80 years; Thoth and Shu for Horus; Set's claim as the one who slays Ra's enemy at the prow; Neith's letter (double goods, two foreign goddesses, the sky falling); Ra mocked and Hathor; Set's threat; the island and the ferryman (gold ring; his toes later cut); the cattle parable and the kite in the tree; the hippopotamus contest and harpoon; the beheading and the flint statue; the eyes buried, lotuses, gazelle's milk; the lettuce episode; the stone boats; Osiris's two letters; Set brought bound; Horus crowned with the white crown; Set taken by Ra to thunder in the sky. | Plausible; flagged. | All in own words, no quotation. **Next step for the editor: read Lichtheim II pp. 214-223 once against p54-p70**, especially: the cattle/office pun (p60; worded "the word for cattle also means office"), who sees the flint statue (p62; worded "the gods see"), "under a tree in the hills" (p63), and the bowl of flour (p58). |
++| p14 Set at the prow; "pharaohs named after him" | General knowledge (te Velde 1967; Seti I, Sethnakhte). | Not re-read. | Narration says only "Pharaohs were named after him"; the card names Seti I. |
++| p73 spells on private coffins by about 2000 BCE | General knowledge (Coffin Texts, Middle Kingdom). | Not re-read; worded per design note 14. | "By about two thousand before Christ, the same spells were painted on officials' coffins". |
++
++## (b) Quotations used (narration and cards)
++
++All exact as in design 2b and confirmed on the page. "Narrated" = read aloud inside the sentence.
++
++| Part | Q | Exact text (card) | Narrated? | Page re-read |
++|---|---|---|---|---|
++| 9 | Q2 | This he did by showing them the fruits of cultivation, by giving them laws, and by teaching them to honour the gods. | yes, whole | https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Plutarch/Moralia/Isis_and_Osiris*/A.html (ch. 13) |
++| 15 | Q1 | Here follows the story related in the briefest possible words | yes | same, ch. 12 |
++| 16 | Q26 | Also at Saïs there is the burial-place of him whom I account it not pious to name in connexion with such a matter, | narrated: "of him whom I account it not pious to name" (exact substring) | https://lexundria.com/hdt/2.170/mcly |
++| 16 | Q27 | On this lake they perform by night the show of his sufferings | yes | https://lexundria.com/hdt/2.171/mcly |
++| 18 | Q3 | formed a group of conspirators seventy-two in number | yes | Plutarch A.html ch. 13 |
++| 20 | Q4 | jestingly promised to present it to the man who should find the chest to be exactly his length when he lay down in it | yes, whole | same |
++| 22 | Q5 | the seventeenth day of Athyr / in the twenty-eighth year of the reign of Osiris | card exact; narration says "the seventeenth day of the month" (design: Athyr not sent to the voice), second phrase exact | same |
++| 24 | Q14 | his brother Set felled him to the earth in Nedyt | yes | Breasted 1912 p. 25: https://archive.org/details/developmentofrel00breauoft (same text as https://www.sacred-texts.com/egy/rtae/rtae05.htm) |
++| 25 | Q16 | I have not done this to him, | yes | Breasted p. 34 (same) |
++| 25 | - | "lying on his side on the shore": paraphrase only (Breasted prints "(lying)"); no card | paraphrase | Breasted p. 27 |
++| 26 | Q18 | Osiris was drowned in his new water | yes; card may add Breasted's gloss "(the inundation)." | Breasted p. 25 |
++| 31 | Q19 | Isis the magician avenged her brother. She went about seeking for him untiringly. | second sentence narrated | https://www.gutenberg.org/cache/epub/9411/pg9411.html (Budge, Legends of the Gods; = sacred-texts leg22) |
++| 31 | Q20 | She flew round and round over this earth uttering wailing cries of grief, | yes (card may add "and she did not alight on the ground until she had found him.") | same |
++| 32 | Q15 | Isis comes, Nephthys comes, one of them on the right, one of them on the left | yes | Breasted p. 27 |
++| 33 | Q6 | the waves had gently set it down in the midst of a clump of heather | yes | Plutarch A.html ch. 15 |
++| 35 | Q7 | She herself would turn into a swallow and flit about the pillar with a wailing lament | yes | ch. 16 |
++| 38 | Q8 | Recognizing the body he divided it into fourteen parts | yes | ch. 18 |
++| 40 | Q9 | the lepidotus, the sea-bream, and the pike had fed upon it | card only (narration: "three kinds of Nile fish") | ch. 18 |
++| 42 | Q21 | She made light [to come forth] from her feathers, she made air to come into being by means of her two wings, | narrated: "she made air to come into being by means of her two wings" (exact substring) | Gutenberg 9411 |
++| 42 | Q22 | she drew from him his essence, and she made therefrom an heir. | yes | same |
++| 44 | Q23 | She suckled the child in solitariness | yes; then paraphrase "nobody knew where he was" | same |
++| 48 | Q10 | asked Horus what he held to be the most noble of all things. / To avenge one's father and mother for evil done to them, | yes | Plutarch A.html ch. 19 |
++| 50 | Q17 | He hath taken away his eye from him; he hath given it to thee, | yes | Breasted p. 30 |
++| 51 | Q11 | wrested the royal diadem from her head; but Hermes put upon her a helmet like unto the head of a cow | card only (narration paraphrases, Thoth not Hermes) | ch. 19 |
++| 52 | Q12 | Typhon formally accused Horus of being an illegitimate child | card only | ch. 19 |
++| 52 | Q13 | These are nearly all the important points of the legend, with the omission of the most infamous of the tales, such as that about the dismemberment of Horus and the decapitation of Isis. | narrated: "the most infamous of the tales, such as that about the dismemberment of Horus and the decapitation of Isis" | https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Plutarch/Moralia/Isis_and_Osiris*/B.html (ch. 20; a footnote marker sits after "Horus" on the page; not part of the text) |
++| 75 | Q24 | The heart of Osiris hath in very truth been weighed, and his Heart-soul hath borne testimony on his behalf; | narrated first clause | Budge, The Papyrus of Ani (1913) vol. II, p. 373: https://archive.org/details/papyrusanireprod02budg (africa.upenn.edu blocked) |
++| 75 | Q25 | The devourer Am-mit shall not be permitted to prevail over him. | yes, but spoken "Ammit" (card prints Am-mit). Note: on the page this is said by the gods ("the Great Company"), not Thoth; the narration says "the gods add". | same, p. 373-374 |
++
++Not used: the Negative Confession lines (paraphrased at p74, no card); Diodorus (one fact, paraphrase).
++Copyright: Babbitt's US non-renewal is stated on https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Plutarch/Moralia/Isis_and_Osiris*/home.html ("the copyright expired in 1964 and was not renewed").
++Translators named aloud: Babbitt (p9), Macaulay (p16), Breasted (p24), Budge (p31). Four, as the design allows.
++Chapter V contains no quotation.
++
++## (c) Word counts and runtime
++
++| Section | Parts | Design | Script |
++|---|---|---|---|
++| Cold open | 1-3 | 95 | 93 |
++| What this film does | 4-6 | 115 | 118 |
++| I. The King of the Black Land | 7-17 | 440 | 452 |
++| II. The Chest | 18-29 | 500 | 492 |
++| III. The Pillar at Byblos | 30-43 | 580 | 581 |
++| IV. The Child in the Marsh | 44-52 | 380 | 389 |
++| V. Eighty Years in Court | 53-68 | 660 | 673 |
++| VI. The Judge of the Dead | 69-78 | 420 | 426 |
++| What Was Left Out | 79-82 | 160 | 163 |
++| **Total** | 82 | 3,350 | **3,387** |
++
++Runtime: 3,387 / 2.72 = 1,245 s, plus 6 chapter cards x 4 s and 1.5 s lead = about 21:10.
++Chapter starts: 0:00, 0:35, 1:19, 4:09, 7:14, 10:51, 13:18, 17:30, 20:10. (Counted with hyphenated words as one word.)
++Shots: 177 (1-3 per part).
++Short: 127 words, about 47 s of voice.
++
++## (d) TTS spelling table (bm_george, British English)
++
++Send the "Send as" column to the voice; captions use the plain spelling. "Test" = listen once and keep or switch.
++
++| Word | Intended | IPA | Send as |
++|---|---|---|---|
++| Osiris | oh-SY-ris | /əʊˈsaɪrɪs/ | Osiris (if "OSS-i-ris", send "Ohsiris") |
++| Isis | EYE-sis | /ˈaɪsɪs/ | Isis |
++| Set | SET | /sɛt/ | Set (never "Seth"; no sentence-initial "Set" left except after a conjunction) |
++| Horus | HOR-us | /ˈhɔːrəs/ | Horus |
++| Nephthys | NEF-this | /ˈnɛfθɪs/ | Nefthis |
++| Anubis | a-NEW-bis | /əˈnjuːbɪs/ | Anubis |
++| Thoth | THOHTH | /θəʊθ/ | Thoth (if "tot", send "Thohth") |
++| Ra | RAH | /rɑː/ | Rah |
++| Geb | GEB (hard g) | /ɡɛb/ | Gebb |
++| Nut | NOOT | /nuːt/ | Noot |
++| Shu | SHOO | /ʃuː/ | Shoo |
++| Neith | NEETH | /niːθ/ | Neeth |
++| Hathor | HATH-or | /ˈhæθɔː/ | Hathor |
++| Maat | mah-AHT | /məˈɑːt/ | Maht |
++| Ammit | AM-it | /ˈæmɪt/ | Ammit |
++| Ani | AH-nee | /ˈɑːni/ | Ahnee |
++| Nedyt | NED-it | /ˈnɛdɪt/ | Neddit |
++| Byblos | BIB-los | /ˈbɪblɒs/ | Bibloss |
++| Chemmis | KEM-is | /ˈkɛmɪs/ | Kemmis |
++| Sais | SAY-is | /ˈseɪɪs/ | Sayiss |
++| Saqqara | sa-KAR-a | /səˈkɑːrə/ | Sakkara |
++| Unas | OO-nas | /ˈuːnæs/ | Oonas |
++| Abydos | a-BY-dos | /əˈbaɪdɒs/ | Abydoss (test) |
++| Thebes | THEEBZ | /θiːbz/ | Thebes |
++| Philae | FY-lee | /ˈfaɪliː/ | Fylee |
++| Delphi | DEL-fy | /ˈdɛlfaɪ/ | Delphi |
++| Plutarch | PLOO-tark | /ˈpluːtɑːk/ | Plutark |
++| Herodotus | he-ROD-o-tus | /hɪˈrɒdətəs/ | Herodotus |
++| Diodorus | dy-o-DOR-us | /ˌdaɪəˈdɔːrəs/ | Dyodorus (test) |
++| Typhon | TY-fon | /ˈtaɪfɒn/ | Tyfon (said once, p11) |
++| Hermes | HER-meez | /ˈhɜːmiːz/ | Hermeez (said once, p11) |
++| Clea | KLEE-a | /ˈkliːə/ | Kleea |
++| Ramesses | RAM-e-seez | /ˈræmɪsiːz/ | Ramesseez ("Ramesses the Fifth") |
++| Tanitic | ta-NIT-ik | /təˈnɪtɪk/ | Tanittick (test) |
++| Demeter | de-MEE-ter | /dɪˈmiːtə/ | Demeeter |
++| Eleusis | e-LOO-sis | /ɪˈluːsɪs/ | Eloosis |
++| Persephone | per-SEF-o-nee | /pəˈsɛfəni/ | Persephone (test) |
++| Louvre | LOO-vruh | /ˈluːvrə/ | Loovra (test) |
++| Babbitt | BAB-it | /ˈbæbɪt/ | Babbitt |
++| Budge | BUJ | /bʌdʒ/ | Budge |
++| Breasted | BRES-tid | /ˈbrɛstɪd/ | Brestid |
++| Macaulay | ma-KAW-lee | /məˈkɔːli/ | Macawley |
++| Contendings | kon-TEN-dingz | /kənˈtɛndɪŋz/ | Contendings |
++| tamarisk | TAM-a-risk | /ˈtæmərɪsk/ | tamarisk |
++| hippopotamuses | hip-o-POT-a-mus-iz | /ˌhɪpəˈpɒtəməsɪz/ | hippopotamuses |
++| lepidotus (card only) | - | - | not sent |
++
++Dates are written as words with "before Christ" / "after Christ" (no BCE/CE sent to the voice). Not sent to the voice at all
++(cards only): Athyr, Aso, Malcander, Astarte, Anat, Nemty, Ikhernofret, Amenmose, Shabaka, wedjat, djed, Ennead, Duat, Seti, Am-mit.
+diff --git a/films/osiris/plan/package.md b/films/osiris/plan/package.md
+new file mode 100644
+index 0000000..9011138
+--- /dev/null
++++ b/films/osiris/plan/package.md
+@@ -0,0 +1,91 @@
++# YouTube package: Myths in Ink, film 3 (osiris)
++
++**Channel:** Glow Films. **Playlist:** Myths in Ink: World Mythology Stories. **Audience:** not made for kids.
++**Category:** Education. **Language:** English. **Captions:** from `parts_plain.py` (plain spellings, not the TTS respellings).
++
++## Title
++
++Isis and Osiris: The Whole Story of Egypt's Greatest Myth
++
++(A/B alternate if click-through is weak: "Osiris: The Murder the Egyptians Would Not Write Down".)
++
++## Description
++
++```
++The Egyptian myth of Osiris, Isis, Set and Horus, told whole and in order: the murder at the banquet, the search, the child in the marsh, the eighty-year trial and the judgement of the dead.
++And the question at its centre: why did the Egyptians never write down how Osiris died, so that the only full telling is by a Greek?
++
++This film draws on the Pyramid Texts, the Great Hymn to Osiris, the Contendings of Horus and Set, the Book of the Dead, Herodotus and Plutarch, and at every point a small label in the corner tells you which of them is speaking. Each teller leaves something out, and never the same thing.
++
++CHAPTERS
++0:00 The murder no one wrote down
++0:35 What this film does
++1:19 I. The King of the Black Land
++4:09 II. The Chest
++7:14 III. The Pillar at Byblos
++10:51 IV. The Child in the Marsh
++13:18 V. Eighty Years in Court
++17:30 VI. The Judge of the Dead
++20:10 What was left out
++
++SOURCES (quoted in these public-domain translations)
++Plutarch, On Isis and Osiris (De Iside et Osiride), c. 100 CE, chapters 12-20. Translated by Frank Cole Babbitt, Loeb Classical Library, Moralia vol. V (1936).
++https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Plutarch/Moralia/Isis_and_Osiris*/A.html
++https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Plutarch/Moralia/Isis_and_Osiris*/B.html
++Pyramid Texts (pyramid of Unas and later, from c. 2350 BCE), §§575-582, 956-960, 1255-1256; and the Shabaka Stone (British Museum EA 498, c. 710 BCE). Translated by James Henry Breasted, Development of Religion and Thought in Ancient Egypt (1912), Lecture I.
++https://www.sacred-texts.com/egy/rtae/rtae05.htm
++https://archive.org/details/developmentofrel00breauoft
++Great Hymn to Osiris, stela of Amenmose (Louvre C 286), c. 1400 BCE. Translated by E. A. Wallis Budge, Legends of the Gods (1912).
++https://sacred-texts.com/egy/leg/leg22.htm
++https://www.gutenberg.org/cache/epub/9411/pg9411.html
++Book of the Dead, Papyrus of Ani (British Museum EA 10470), c. 1250 BCE. Translated by E. A. Wallis Budge, The Papyrus of Ani (1895; 1913 edition).
++https://www.africa.upenn.edu/Books/Papyrus_Ani.html
++https://archive.org/details/papyrusanireprod02budg
++Herodotus, Histories 2.156 and 2.170-171, c. 430 BCE. Translated by G. C. Macaulay (1890).
++https://lexundria.com/hdt/2.170/mcly
++https://lexundria.com/hdt/2.171/mcly
++The Contendings of Horus and Seth, Papyrus Chester Beatty I (Chester Beatty Library, Dublin), c. 1147 BCE: retold in our own words, not quoted.
++Also used, not quoted: Diodorus Siculus 1.21; the Metternich Stela (Metropolitan Museum of Art 50.85); the stela of Ikhernofret (Berlin).
++
++FURTHER READING
++Geraldine Pinch, Egyptian Mythology: A Guide to the Gods, Goddesses, and Traditions of Ancient Egypt (2002).
++J. Gwyn Griffiths, Plutarch's De Iside et Osiride (1970) and The Conflict of Horus and Seth (1960).
++Jan Assmann, Death and Salvation in Ancient Egypt (2005); The Search for God in Ancient Egypt (2001).
++George Hart, The Routledge Dictionary of Egyptian Gods and Goddesses (2nd ed., 2005).
++Herman te Velde, Seth, God of Confusion (1967).
++Miriam Lichtheim, Ancient Egyptian Literature, vols. I-II.
++
++A note on certainty: the Egyptians allude to Osiris's death constantly; what they never do is describe it. The idea that they avoided writing it because writing made things real and lasting is one explanation scholars give, not a fact. No surviving Egyptian text has the banquet, the chest or Byblos; Plutarch's own sources are unknown. The number of pieces varies by source. The closing of Philae in the 530s is the traditional date, from Procopius. If you can correct anything here, please tell us in the comments.
++
++Myths in Ink tells the great myths whole, in order, and says at each point who is telling them. Also in the series: Persephone and Hades; Ragnarok. Every picture is drawn by code, stroke by stroke, in ink and wash; narrated by a synthetic voice.
++```
++
++Chapter times are computed from the script: 3,387 words at 2.72 words/s, plus 4 s for each of the six chapter cards and a 1.5 s lead before the cold open; estimated running time 21:10. Recalculate from the final audio before publishing; the first chapter must stay at 0:00.
++
++## Tags (15)
++
++osiris, isis and osiris, osiris myth, egyptian mythology, isis, set and horus, horus and set, eye of horus, egyptian gods explained, weighing of the heart, book of the dead, plutarch isis and osiris, ancient egypt documentary, mythology explained, myths in ink
++
++## Pinned comment
++
++Each teller leaves one thing out: Egypt's priests the death, Herodotus the name, Plutarch the "infamous" tales, and the comic papyrus that tells those tales never mentions the murder at all. Which silence surprised you most? Sources and translations are in the description. Next in Myths in Ink: [next film].
++
++## Thumbnail: ChatGPT image prompt
++
++```
++Create a 1280x720 (16:9) YouTube thumbnail. Style: a hand-drawn illustration in warm brown-black ink (#2B1D14) with loose watercolour washes in earth colours (ochre, umber, pale raw sienna) on warm cream laid paper (#F1E6D0) with visible paper texture and pen strokes. Not photoreal, no 3D, no gold foil, no gloss, no gradients, no lens effects.
++
++Subject, filling the right two thirds of the frame: a long ancient Egyptian wooden chest, slightly coffin-shaped, with a carved, ornamented lid, seen from the side and a little from above. The lid is lifted a hand's width open; the gap is deep umber shadow. From the gap, one mummy-wrapped hand emerges, holding a shepherd's crook and a flail, drawn in ink with umber wash. The chest rests on a single thin horizontal ink line (the ground).
++
++Above the chest, large and centred over it: a single Eye of Horus (the wedjat eye, in its exact standard form: eye, brow, the falcon cheek-mark below and the spiral tail) painted in deep Egyptian blue, a lapis that leans slightly green (#1F5E8C). This blue is the ONLY colour in the image besides the earth tones; nothing else is blue.
++
++Left third: keep it clear of drawing for text. Write, in heavy hand-inked dark brown-black capitals, two lines, left-aligned: "THE UNWRITTEN" on the first line and "MURDER" on the second, the letters large (cap height about one seventh of the image height) so they read at phone size. A thin blue underline beneath the second line.
++
++Composition: high contrast, thick strokes, simple shapes, nothing important smaller than a thumb at phone size. No hieroglyph text, no borders, no frames, no faces, no blood, no arrows or circles, no logos, no other words.
++```
++
++Variant B (same style and text): the profile bust of Osiris facing left, wearing the white crown with two side plumes, curved false beard, face in umber-black wash, with the blue Eye of Horus beside him at eye level; text "THE UNWRITTEN / MURDER" on the left.
++
++## Short
++
++See `short.md`. Title "The Murder Ancient Egypt Refused to Write Down"; YouTube Short and Instagram Reel together.
+diff --git a/films/osiris/plan/parts_plain.py b/films/osiris/plan/parts_plain.py
+new file mode 100644
+index 0000000..bb7d908
+--- /dev/null
++++ b/films/osiris/plan/parts_plain.py
+@@ -0,0 +1,106 @@
++# Myths in Ink, film 3 (osiris). Plain-spelling narration (captions; design sections 3 and 10).
++# The voice-ready text (respelled names, see checks.md section d) is generated from this by build.py.
++# Dating style throughout: "about ... before Christ" / "the year ... after Christ", numbers as words.
++# Quotations are read inside the sentence, no quotation marks, exactly as in design 2b (see checks.md b).
++# (chapter_marker_or_None, text)
++PARTS_PLAIN = [
++# p1-p3
++("COLD OPEN", "Osiris, king of Egypt, is murdered by his own brother at a banquet. He is tricked into lying down in a beautiful chest, the lid is nailed shut, and the chest is thrown into the Nile."),
++(None, "For three thousand years the Egyptians carved this story, painted it and chanted it over their dead. Yet not one of their texts ever tells how the killing is done."),
++(None, "The banquet, the chest, the nails: almost all of it comes from one book, written by a Greek. So why would the Egyptians not write it down?"),
++
++# p4-p6
++("WHAT THIS FILM DOES", "This film tells the whole myth, once and in order: the reign and the murder; the search by his wife Isis, and their son Horus hidden in the marsh; then an eighty-year trial against Set, and the judge of the dead."),
++(None, "The tellers are many. There are Egyptian spells and hymns, first carved about twenty-three fifty before Christ. There is a comic papyrus from about eleven forty-seven before Christ. And there are two Greek visitors, Herodotus and Plutarch."),
++(None, "Every one of them leaves something out, and never the same thing. So a small label in the corner will always tell you who is speaking, and this film will keep asking what that teller will not say, and why."),
++
++# p7-p17
++("CHAPTER 1: The King of the Black Land", "Egypt is two countries side by side. Along the river is the black land, the dark mud the yearly flood leaves behind, where everything grows. Beyond it is the red land, the desert, where nothing does. This story is about who owns which."),
++(None, "The sky goddess Nut and the earth god Geb have four children, born on the extra days at the end of the year, and they pair off. Osiris, the eldest, marries his sister Isis. Their brother Set marries the youngest, Nephthys."),
++(None, "Osiris becomes king, and finds his people living like animals. In Babbitt's translation, Plutarch tells how he changed them: this he did by showing them the fruits of cultivation, by giving them laws, and by teaching them to honour the gods."),
++(None, "Then he sets out to civilise the rest of the world, without an army. He wins people over with persuasive talk, with song and with music. At home, Isis rules in his place, so watchful that her brother tries nothing."),
++(None, "Stop there, and ask who is speaking. It is Plutarch, a Greek priest at Delphi, writing around the year one hundred after Christ to a priestess named Clea. He calls Set by a Greek monster's name, Typhon, and Thoth he calls Hermes."),
++(None, "And Plutarch is late. The oldest Egyptian mentions of Osiris are carved inside the pyramid of King Unas at Saqqara, about twenty-three fifty before Christ. From those walls to Plutarch is some twenty-four centuries: further than from Plutarch to us."),
++(None, "Those Pyramid Texts are not a story. They are spells, carved to lift a dead king to the sky, and in them the dead king is spoken to as Osiris. They mention the murder and the mourning, and assume you know the rest."),
++(None, "And in these older sources Set is no simple villain. He is god of storms, strength and the desert, and every night he stands at the prow of the sun god's boat and spears the serpent of chaos. Pharaohs were named after him."),
++(None, "Plutarch admits that he is cutting, too. He begins: here follows the story related in the briefest possible words. He means he has dropped whatever he thinks useless. He dropped a good deal more than that."),
++(None, "Five centuries earlier, Herodotus saw at Sais the tomb, in Macaulay's translation, of him whom I account it not pious to name, almost certainly Osiris. He adds: on this lake they perform by night the show of his sufferings. Then he falls silent."),
++(None, "Back to the story. While Osiris travels, his brother is busy. In secret, Set takes the exact measurements of the king's body, and has a chest made to fit them: a beautiful thing, richly decorated, and exactly one man long."),
++
++# p18-p29
++("CHAPTER 2: The Chest", "When the king comes home, the plot is ready. Plutarch says Set formed a group of conspirators seventy-two in number, helped by a visiting queen from Ethiopia. Seventy-two people kept the secret. Not one of them warned the king."),
++(None, "There is a feast to welcome Osiris home. The lamps are lit, the guests are drinking, and servants carry in the chest. It is carved and painted all over, and every guest crowds round to admire it."),
++(None, "Then Set makes a joke. He jestingly promised to present it to the man who should find the chest to be exactly his length when he lay down in it. A party game, with a prize. And the king is playing."),
++(None, "One by one, the guests climb in, and none of them fits. Then Osiris lies down, and it fits him perfectly. The conspirators run to it, slam down the lid, nail it shut, and seal the cracks with molten lead."),
++(None, "They carry it to the river and send it down to the sea through the branch Plutarch calls the Tanitic mouth. He even gives the date: the seventeenth day of the month, in the twenty-eighth year of the reign of Osiris."),
++(None, "That is the scene everyone knows. And it is not in any Egyptian text at all. No banquet, no party game, no chest. Scholars have pointed this out for over a century: nothing like it survives from Egypt itself."),
++(None, "Here is what the oldest Egyptian source gives instead, in a spell from the Pyramid Texts, in Breasted's translation: his brother Set felled him to the earth in Nedyt. A verb, and a place. Nedyt may have been near Abydos."),
++(None, "Other spells add a little. The gods find him lying on his side on the shore. In one, the gods try Set for it, and quote his defence back at him: I have not done this to him. No weapon, no wound is ever described."),
++(None, "A later text, carved on a black stone about seven hundred and ten before Christ from an older original, changes the verb but keeps the silence: Osiris was drowned in his new water. The new water is the yearly flood. From then on, it is his."),
++(None, "On the walls of Egypt's temples and tombs, you find the mourning, the wrapping and the waking of the god. You never find the blow. One explanation scholars give: in Egypt, to write or carve a thing was to make it real, and make it last."),
++(None, "Even his festival steps over it. About eighteen fifty before Christ, a royal official described the yearly rites at Abydos on his memorial stone: the procession, the fight around the god's boat, the burial. Of the death, he says nothing."),
++(None, "So the fullest murder scene in all Egyptian myth is Greek, and we cannot tell whether Plutarch had it from priests or from storytellers. But in his telling, the chest is now out at sea, and drifting north."),
++
++# p30-p43
++("CHAPTER 3: The Pillar at Byblos", "When the news reaches Isis, she cuts off a lock of her hair and puts on mourning. She wanders everywhere, questioning everyone she meets. In the end it is some little children who tell her which way the chest went."),
++(None, "An Egyptian hymn, carved about fourteen hundred before Christ on a stone now in the Louvre, tells the same search. In Budge's translation: she went about seeking for him untiringly. She flew round and round over this earth uttering wailing cries of grief."),
++(None, "Her sister Nephthys, Set's own wife, searches with her, and the Pyramid Texts show the pair as birds: Isis comes, Nephthys comes, one of them on the right, one of them on the left. Egyptian funerals cast two women mourners in their parts."),
++(None, "Meanwhile the sea carries the chest north to Byblos, on the coast of what is now Lebanon. There, Plutarch says, the waves had gently set it down in the midst of a clump of heather; other retellings say a tamarisk. And it grows."),
++(None, "The bush becomes a great tree, with the chest inside its trunk. The king of Byblos cuts it down to make a pillar for his roof. Isis arrives, sits weeping by a spring, and soon she is nurse to the queen's baby."),
++(None, "At night she lays the child in the fire to burn away what is mortal in him, and she herself would turn into a swallow and flit about the pillar with a wailing lament. One night the queen sees her baby in the flames, and screams."),
++(None, "The scream breaks the spell; the child stays mortal. If you saw our Persephone film, you know this scene: it is Demeter at Eleusis, almost move for move. An Egyptian goddess's grief, told in a Greek shape."),
++(None, "Isis reveals herself, takes the pillar, and cuts the chest free. The wood stays at Byblos, wrapped in linen and honoured. No Egyptian version has Byblos, though Egypt traded there for two thousand years. Some see an echo of the pillar-shaped sign of Osiris."),
++(None, "She sails home, opens the chest, lays her face against his and weeps, then hides it in a lonely place. But Set, hunting by moonlight, finds it. In Plutarch's flat words: recognizing the body he divided it into fourteen parts."),
++(None, "The number moves with the teller: fourteen pieces in Plutarch, twenty-six in the Greek historian Diodorus, and in some Egyptian lists forty-two, one for each province. That is why so many Egyptian towns claimed a tomb of Osiris."),
++(None, "Isis searches the marshes in a papyrus boat and finds every part but one. Plutarch says three kinds of Nile fish had eaten the male member, so she made a likeness in its place. Egyptian texts know nothing of this. There, the body is whole."),
++(None, "In Egyptian sources the gathering is the point. Isis and Nephthys collect him, the jackal god Anubis wraps him in linen, and the ibis god Thoth supplies the words. This is the first mummy. Every mummy after it is a copy."),
++(None, "Then the hymn says it plainly. As a kite, she hovers over him: she made air to come into being by means of her two wings. She drew from him his essence, and she made therefrom an heir."),
++(None, "Read that hymn from the top: the glorious king, then at once his sister searching. The death falls between two lines. Osiris does not come back; he goes down to rule the dead. Isis carries his child. And Set is king."),
++
++# p44-p52
++("CHAPTER 4: The Child in the Marsh", "Isis hides in the papyrus thickets of the Delta, at a place the Greeks called Chemmis, and gives birth to Horus. The hymn says she suckled the child in solitariness, and nobody knew where he was. And Set is looking."),
++(None, "Herodotus was shown Chemmis, an island in a temple lake, and told that it floated; that was how it hid the child. He notes, a little drily, that he never saw it floating about or moved from its place."),
++(None, "The marsh is a dangerous nursery. On healing stones, the child is stung by a scorpion, his mother's cry stops the sun's boat in the sky, and Thoth comes down to cure him. Parents poured water over those words and gave it to sick children."),
++(None, "In pictures the child god has a side-lock and a finger to his mouth, the Egyptian sign for a child. Greeks and Romans read it as hush, and made him a god of silence. An accidental silence, in a story full of chosen ones."),
++(None, "Horus grows up. In Plutarch, Osiris comes back from the other world to train him, and asked Horus what he held to be the most noble of all things. Horus answers: to avenge one's father and mother for evil done to them."),
++(None, "The Egyptian feud is older and rougher. In the Pyramid Texts, Set tears out the eye of Horus, and Horus maims Set in return. Some scholars think this was once its own story, of two rivals, later tied to the murder."),
++(None, "The eye is made whole, usually by Thoth, and becomes Egypt's commonest amulet. Horus gives it to his dead father, and it revives him: he hath taken away his eye from him; he hath given it to thee. Temple offerings came to be called the Eye of Horus."),
++(None, "Plutarch's war lasts many days, and Horus wins. Isis is given Set in chains, and lets him go. Furious, Horus lays hands on his mother and tears the crown from her head. Thoth gives her a helmet shaped like a cow's head."),
++(None, "Then Set sues, claiming Horus is illegitimate, and the gods rule for Horus. There Plutarch stops, leaving out the most infamous of the tales, such as that about the dismemberment of Horus and the decapitation of Isis. An Egyptian scribe had written them down twelve hundred years before."),
++
++# p53-p68
++("CHAPTER 5: Eighty Years in Court", "That scribe's work is a papyrus roll, written at Thebes under Ramesses the Fifth, about eleven forty-seven before Christ. Love songs share the roll. It was published in nineteen thirty-one and is now in Dublin. Scholars call it humorous; many read it as satire."),
++(None, "The story is called the Contendings of Horus and Set, and it is a lawsuit. Horus claims his father's office before the nine great gods, with the sun god Ra presiding. When we join it, the case is eighty years old."),
++(None, "The bench is split. Thoth and Shu say the son inherits. But Ra favours Set, who is strong, and who kills the serpent at the prow of his boat each night. He calls Horus a mere boy, too weak for the job."),
++(None, "They write to the ancient goddess Neith. Give Horus the throne, she replies, and pay Set off with double his goods and two foreign goddesses as wives, or I will bring down the sky. Nobody acts. Ra, insulted, sulks until his daughter Hathor makes him laugh."),
++(None, "Next, Set threatens to kill one god a day, and refuses to plead while Isis is present. So the court moves to an island, and the ferryman is told to carry no woman across. Which shows how little the gods understood Isis."),
++(None, "She comes to the ferry as a bent old woman, with a bowl of flour for a boy minding cattle on the island, she says. The ferryman refuses. She offers a gold ring. He takes it. It will cost him his toes."),
++(None, "On the island she becomes a beautiful young woman, and Set is smitten. She tells him her husband, a herdsman, has died, and a stranger wants the cattle and her son out. And Set is outraged: give the cattle to a stranger, while the son lives?"),
++(None, "That is the trap. In Egyptian, the word for cattle also means office. Isis turns into a kite, flies up into a tree, and tells Set his own mouth has judged him. Even Ra agrees. And still the case does not end."),
++(None, "Next, a contest: both turn into hippopotamuses, and whoever surfaces before three months is out. Isis throws a harpoon. It hits her son; she calls it back. It hits Set, who begs her as his sister, and she lets him go."),
++(None, "Horus bursts out of the water and cuts off his mother's head. The gods see a statue of flint without a head; a scene later she is whole again. This is the beheading Plutarch would not write. He gave her a cow's helmet instead."),
++(None, "Then Set finds Horus asleep under a tree in the hills, tears out both his eyes and buries them, and they grow into lotus flowers. The goddess Hathor finds him crying, and heals him with gazelle's milk. Here it is Hathor, not Thoth."),
++(None, "Then the episode museum labels pass over quickly. Now Set tries to shame Horus sexually and boast of it in court. Isis turns the trick with the lettuce Set eats daily, and when the gods ask for proof, Set is humiliated before them all."),
++(None, "Next, a boat race in ships of stone. Horus builds his boat of cedar, and plasters it to look like stone. But Set cuts the top off a mountain to make a real one, and in front of all the gods, it sinks."),
++(None, "Eighty years, and Horus has been found in the right again and again, and still no crown. Then Thoth suggests writing to the one god nobody has asked: his father."),
++(None, "Osiris answers from the land of the dead: why is my son cheated, when it was I who made the barley and wheat that feed you? Ra writes back, coldly, that the grain would exist without him."),
++(None, "The second letter is short. The land where I am, writes Osiris, is full of fierce messengers who fear no god; shall I send them up? And remember where all of you, gods and people, come to rest in the end. The court decides that day."),
++
++# p69-p78
++("CHAPTER 6: The Judge of the Dead", "At last Set is brought in bound and gives way. Horus is crowned with the white crown of his father and set on the throne. Isis cries out for joy. After eighty years, the son has his father's place."),
++(None, "And Set is not destroyed. Ra takes him into the sky, and his voice becomes the thunder. Other Egyptian versions split the land: the black land to Horus, the desert to Set. Only in the last centuries before Christ does Set become simply evil."),
++(None, "Here is what the verdict meant on earth. Every living pharaoh was Horus, and every dead one became Osiris. The throne passes from father to son, not from brother to brother, and a killer can never keep it."),
++(None, "Osiris himself never comes back. Wrapped like a mummy, his skin black as flood soil or green as young crops, crowned and holding the crook and flail, he rules the underworld. Not a god who returns each spring: a god who stays dead, and reigns."),
++(None, "At first only the king became Osiris at death. By about two thousand before Christ, the same spells were painted on officials' coffins, and later anyone who could buy a papyrus was named in it as the Osiris, followed by their own name."),
++(None, "So the dead come to the hall of judgement. The heart goes on one pan of a balance, the feather of Maat, truth, on the other. Forty-two judges hear the dead deny their crimes: I have not stolen, I have not killed."),
++(None, "Over a scribe named Ani, who is himself called Osiris, Thoth gives the verdict: the heart of Osiris hath in very truth been weighed. The gods add: the devourer Ammit shall not be permitted to prevail over him. She waits by the scale, part crocodile, part lion, part hippopotamus."),
++(None, "Then Horus leads the dead man by the hand to Osiris on his throne, with Isis and Nephthys behind. The family from the story is the court you meet. Every Egyptian hoped to stand where Ani stands."),
++(None, "So why not write the death? A tomb is a machine for making things last for ever. You do not carve the god's murder in the one place built to undo death. You write felled, on his side, drowned, and hurry on to the waking."),
++(None, "And since every dead Egyptian became Osiris, to write his killing was to write your own, and leave it standing for ever. So they wrote the getting up, and planted barley in trays shaped like Osiris, to sprout in the dark of the tomb."),
++
++# p79-p82
++("WHAT WAS LEFT OUT", "So, the tellers and their silences. The priests of Egypt left out the death. Herodotus left out the name. Plutarch left out what he called the most infamous of the tales. And the comic papyrus, which tells those tales, never mentions the murder."),
++(None, "Each kept back something different. So the whole story exists only when you read the outsider's book beside the insiders' walls. The Greek has the murder; the Egyptians have the meaning. Neither one has it alone."),
++(None, "The temples closed one by one. The last, it is said, was the temple of Isis at Philae, shut in the five hundred and thirties. The story lived on in Plutarch's Greek, so the world remembers a banquet and a chest."),
++(None, "The blank band on the wall was never a gap in what the Egyptians knew. It was the one moment they cared about too much to make permanent. So they left it empty, and beneath it, they carved the eye that came back."),
++]
+diff --git a/films/osiris/plan/short.md b/films/osiris/plan/short.md
+new file mode 100644
+index 0000000..f60fad9
+--- /dev/null
++++ b/films/osiris/plan/short.md
+@@ -0,0 +1,42 @@
++# Short (and Instagram Reel): The Murder Ancient Egypt Refused to Write Down
++
++Vertical 1080x1920, under 60 s. Its own narration, re-voiced with the film's voice (bm_george, 2.72 words/s) and the
++same TTS respellings as the film (checks.md section d). Pictures are the film's layered drawings recomposed for 9:16
++(a camera change, not a redraw) plus one new card. Audio at comfortable Reel loudness, as film 2.
++
++- **On-screen title (top fifth, ink capitals, blue rule under it, for the whole Short):** THE UNWRITTEN MURDER
++- **Small lower margin:** Myths in Ink
++- **Source tag:** lower-left as in the film, kept clear of captions (captions sit in the middle third).
++
++## Narration (127 words, about 47 s; with the 1 s open and 4 s end frame, about 52 s)
++
++The Egyptians never wrote down how Osiris died. He was their great god of the dead, and for three thousand years his story was carved on tombs and temples. But look for the murder, and you find a gap. The oldest texts give one line: his brother Set felled him to the earth. No scene, no weapon. The famous version, the banquet, the chest made to his exact measure, the lid nailed shut, comes from a Greek writer, Plutarch, more than two thousand years later. So why the silence? One answer scholars give: in Egypt, to carve a thing was to make it last for ever. And every Egyptian hoped to become Osiris after death. So they carved him rising, and left the blow off the wall.
++
++Hook (first sentence, spoken inside the first 2 s): "The Egyptians never wrote down how Osiris died."
++The quotation ("his brother Set felled him to the earth", Breasted 1912, Pyramid Texts §1256) is cut short of "in Nedyt"; the words used are exact.
++
++## Shot list (vertical)
++
++| # | Approx. time | From film shot | Vertical framing | Narration under it | Card / tag |
++|---|---|---|---|---|---|
++| 1 | 0:00-0:04 | p2 shot 1 (the wall) | Crop to the three registers stacked; the empty middle band at frame centre | "The Egyptians never wrote down how Osiris died." | Title in top fifth |
++| 2 | 0:04-0:10 | p72 shot 1 (Osiris enthroned in the Duat) | Full-height figure, crown to plinth, centred | "He was their great god of the dead..." | - |
++| 3 | 0:10-0:14 | p27 shot 1 (wall, side panels) | Slow tilt down the panels to the blank band | "...carved on tombs and temples. But look for the murder, and you find a gap." | - |
++| 4 | 0:14-0:20 | p24 shot 1 (Nedyt shore relief) | Osiris lying on the baseline at the bottom third; the quote as a caption in the middle third | "The oldest texts give one line: his brother Set felled him to the earth. No scene, no weapon." | Caption: 'his brother Set felled him to the earth' / Pyramid Texts, trans. Breasted, 1912. Tag: PYRAMID TEXTS, c. 2350 BCE |
++| 5 | 0:20-0:24 | p19 shot 1 (banquet, chest carried in) | Crop on the bearers and the chest, guests stacked above | "The famous version, the banquet, the chest made to his exact measure," | Tag: PLUTARCH, c. 100 CE |
++| 6 | 0:24-0:27 | p21 shot 2 (the lid) | Tight on the lid; CUT as it meets the chest | "the lid nailed shut," | - |
++| 7 | 0:27-0:32 | p12 shot 1 (history timeline) | Re-laid vertically: the line runs top (2350 BCE) to bottom (100 CE); camera travels down | "comes from a Greek writer, Plutarch, more than two thousand years later." | NEW layout: c. 2350 BCE / c. 100 CE |
++| 8 | 0:32-0:39 | p27 shot 2 (close on the blank band) | The blank band fills the frame width | "So why the silence? One answer scholars give: in Egypt, to carve a thing was to make it last for ever." | - |
++| 9 | 0:39-0:44 | p72 shot 2 / p77 shot 2 (mummiform king rising to an elbow) | Figure centred | "And every Egyptian hoped to become Osiris after death. So they carved him rising," | - |
++| 10 | 0:44-0:48 | p82 shot 1 (wall and the blue eye) | Blank band centre, blue wedjat beneath | "and left the blow off the wall." | - |
++| 11 | 0:48-0:52 | END (new) | Same wall, dimmed | (silence) | "Full film: Isis and Osiris, the whole story" then "Subscribe for more" |
++
++## YouTube Short / Reel text
++
++**Title:** The Murder Ancient Egypt Refused to Write Down
++
++**Description:**
++The Egyptians carved the story of Osiris for three thousand years, and never once described how he was killed. The banquet and the chest everyone knows come from a Greek, Plutarch. From our film "Isis and Osiris: The Whole Story of Egypt's Greatest Myth". Quoted: Pyramid Texts §1256, trans. J. H. Breasted (1912). Drawn in ink and wash.
++#Osiris #EgyptianMythology #MythsInInk
++
++**Hashtags (Reel caption, max 5):** #Osiris #EgyptianMythology #AncientEgypt #Mythology #MythsInInk
+diff --git a/films/osiris/plan/shots.py b/films/osiris/plan/shots.py
+new file mode 100644
+index 0000000..f76b66c
+--- /dev/null
++++ b/films/osiris/plan/shots.py
+@@ -0,0 +1,232 @@
++# Myths in Ink, film 3 (osiris). part -> list of (set, figures/action, camera, card text)
++# Sets S1-S13, cast F1-F8, props and card types: design.md sections 4-6. Narration: parts_plain.py.
++# Colour rule: Egyptian blue (#1F5E8C) ONLY for (1) the flood line under the chest / over the Osiris bed and
++# (2) the Eye of Horus, plus the thin rule on every card. Osiris's skin umber-black. No red; fire and gold ochre.
++# Surfaces: Plutarch = ink-and-wash paper with a Greek key strip along the bottom edge; Egyptian sources = sunk
++# relief on limestone (S1 conventions); Contendings and Book of the Dead = painted papyrus strip.
++# Quote cards: English only, exact text from design 2b (re-checked, see checks.md b); translator and year lower right.
++# Cards and captions keep the lower-left 420 x 90 px clear for the source tag. Seats, ground and baselines are
++# drawn before the figures that use them. Violence is stated, never shown. No translucent figures.
++
++# Source tag per part (lower left, drawn whole with ink_tag, changes only on a cut).
++TAG_TEXT = {
++    "US":   "",  # the film's own voice: no tag, corner left clean
++    "PLU":  "PLUTARCH, c. 100 CE",
++    "PT":   "PYRAMID TEXTS, c. 2350 BCE",
++    "SHAB": "SHABAKA STONE, c. 710 BCE",
++    "HYMN": "HYMN TO OSIRIS, c. 1400 BCE",
++    "HDT":  "HERODOTUS, c. 430 BCE",
++    "CB":   "PAPYRUS CHESTER BEATTY I, c. 1147 BCE",
++    "BD":   "BOOK OF THE DEAD, c. 1250 BCE",
++}
++TAG = {
++    1: "US", 2: "US", 3: "US", 4: "US", 5: "US", 6: "US",
++    7: "US", 8: "PLU", 9: "PLU", 10: "PLU", 11: "US", 12: "US", 13: "PT", 14: "US", 15: "PLU", 16: "HDT", 17: "PLU",
++    18: "PLU", 19: "PLU", 20: "PLU", 21: "PLU", 22: "PLU", 23: "US", 24: "PT", 25: "PT", 26: "SHAB", 27: "US", 28: "US", 29: "US",
++    30: "PLU", 31: "HYMN", 32: "PT", 33: "PLU", 34: "PLU", 35: "PLU", 36: "US", 37: "PLU", 38: "PLU", 39: "US", 40: "PLU",
++    41: "PT", 42: "HYMN", 43: "US",
++    44: "HYMN", 45: "HDT", 46: "US", 47: "US", 48: "PLU", 49: "PT", 50: "PT", 51: "PLU", 52: "PLU",
++    53: "US", 54: "CB", 55: "CB", 56: "CB", 57: "CB", 58: "CB", 59: "CB", 60: "CB", 61: "CB", 62: "CB", 63: "CB", 64: "CB",
++    65: "CB", 66: "CB", 67: "CB", 68: "CB",
++    69: "CB", 70: "CB", 71: "US", 72: "US", 73: "US", 74: "BD", 75: "BD", 76: "BD", 77: "US", 78: "US",
++    79: "US", 80: "US", 81: "US", 82: "US",
++}
++# Note: p26 uses its own tag "SHABAKA STONE, c. 710 BCE" (design's tag list has no entry for it; the design marks the part US,
++# but the line quoted is the stone's, so the corner names it). p53 and p39 are US (desk), as in the design.
++
++S = {
++# ---------------- COLD OPEN ----------------
++1: [("S3 Palace hall (banquet dressing, night)", "OPENING FRAME. Dark paper. Lamps ink in first as ochre points; the hall grows outward from them: papyrus-capital columns, couches on a drawn floor, wine cups. In the centre, on the floor, a long ornamented chest, lid open, nobody in it yet. No colour.", "Slow push-in from wide to the open chest", ""),
++    ("S4 Nile at night", "The closed chest on dark water among reeds, an ochre moon low on the bank. Ink strokes only; no blue yet (the accent is held for p22).", "Lateral drift with the current", "")],
++2: [("S1 The wall (empty middle register)", "HARD CUT. Pale limestone in raking light, three registers on ruled baselines: above, the king enthroned (block seat cut first); below, two kites over a bier; the middle band is dressed stone with nothing cut in it.", "Static two seconds, then a slow tilt down to the blank band", ""),
++    ("S1 The wall (close on the empty band)", "The middle register alone, the chisel-dressed surface catching light; a column of ruled, empty text lines to its right.", "Very slow push-in; hold on the blank", "")],
++3: [("S12 The desk", "Lamplight on a scholar's table: a red-brown Loeb volume (drawn in umber, not red) lies open; a small marble bust of Plutarch (bearded, himation) inks in behind it.", "Push in across the open page to the bust", ""),
++    ("S12 The desk (close on the page)", "On the page, three tiny ink pictures sit among the lines of Greek-key-bordered text: a banquet couch, the chest, a nail.", "Rack along the three pictures; end on the bust's blank eyes", "")],
++
++# ---------------- WHAT THIS FILM DOES ----------------
++4: [("Card: timeline (story form)", "One horizontal line inks in; six marks are set on it as the camera passes: a throne, the chest, a kite, a child on a papyrus clump, a row of nine seats, a balance. Small figures of Isis (throne sign), Horus (falcon head) and Set (curved snout) stand at marks three, four and five as they are named.", "Camera travels right along the line", "reign / chest / search / child / trial / judge"),
++    ("S2 The two lands (wide)", "Osiris (F1) enthroned on a block seat on a drawn dais, small, at the river's edge; the black field and the sand desert on either side.", "Slow pull back", "")],
++5: [("Card: timeline (history form), first pass", "A long line the camera travels: a pyramid mark at 2350 BCE, a stela at 1400 BCE, a papyrus roll at 1147 BCE, two Greek busts at 430 BCE and 100 CE.", "Travel right; each marker inks as it is named", "Pyramid Texts c. 2350 BCE / Hymn to Osiris c. 1400 BCE / Papyrus Chester Beatty I c. 1147 BCE / Herodotus c. 430 BCE / Plutarch c. 100 CE"),
++    ("S12 The desk", "The two busts side by side on the table, Herodotus (older, fuller beard) and Plutarch; a small papyrus roll and a limestone fragment beside them.", "Slow pan across the four objects", "")],
++6: [("S1 The wall (empty middle register)", "The wall again; in the lower-left corner a small ink label draws in whole, as an example: 'PYRAMID TEXTS, c. 2350 BCE'. Then it is wiped and 'PLUTARCH, c. 100 CE' appears over a cut to paper.", "Static; the tag appears on the word 'label'", "(tag demonstration: lower-left only)"),
++    ("S12 The desk", "Four small insets on the desk, each with its tag: a wall, a Greek bust, a second bust, a papyrus. Each inset has one blank patch in it.", "Slow push-in on the blank patches, left to right", "")],
++
++# ---------------- CHAPTER 1 ----------------
++7: [("Card: chapter title", "Lotus-bud border inks in from the lower-left bud; numeral and title; blue rule under it.", "4 s, slight push-in", "I / The King of the Black Land"),
++    ("S2 The two lands (cross-section)", "The valley as a section: the river in olive-grey wash, black field soil on both banks with shoots, then a sharp edge to the sand-sienna desert rising beyond.", "Lateral pan from river to desert edge", "BLACK LAND / RED LAND (small labels; Egyptian words not shown)"),
++    ("S2 The two lands (flood variant)", "Olive-grey flood water spreads over the fields and draws back, leaving the black mud; the desert untouched.", "Hold, slow tilt down to the soil", "")],
++8: [("Card: family tree", "Small capitals and ink lines: GEB + NUT, then four names below, then the pairs bracketed.", "Push in as each line inks", "GEB + NUT / OSIRIS  ISIS  SET  NEPHTHYS / OSIRIS + ISIS   SET + NEPHTHYS"),
++    ("S3 Palace hall (throne dais)", "The four as figures on one baseline: Osiris (F1) and Isis (F3, throne sign), Set (F4, Set head) and Nephthys (F3, house-and-basket sign); each pair turns slightly toward the other.", "Slow pan left to right", "")],
++9: [("S2 The two lands (field)", "Osiris (F1) stands on the black field, open hand forward, elbow relaxed; farmers (F6) at a plough and with seed baskets; a bare-ground family by a hut looks up.", "Slow push-in on the open hand and the plough", ""),
++    ("Card: quoted-line", "English only; Greek key strip along the bottom edge; three small marks inked above (a sheaf, a tablet, an incense bowl) as each clause is read.", "Slow push-in", "'This he did by showing them the fruits of cultivation, by giving them laws, and by teaching them to honour the gods.' / Plutarch, On Isis and Osiris 13, trans. F. C. Babbitt, 1936")],
++10: [("Card: map (Egypt and beyond, wide)", "Coastlines in thin ink; a dotted line leaves Egypt and loops outward through unnamed lands; at each stop a tiny figure with a lyre.", "Follow the dotted line outward", ""),
++     ("S3 Palace hall (throne dais)", "Isis (F3) seated on the block throne (seat drawn first) alone; at the edge of the hall Set (F4) stands in the shadow of a column, watching, arms at his sides.", "Slow lateral move from Isis to Set", "")],
++11: [("S12 The desk (Delphi inset)", "The bust of Plutarch; behind it a small inset of Delphi: a temple front on a mountain slope.", "Push in on the bust", "PLUTARCH, priest at Delphi / writing c. 100 CE to Clea"),
++     ("S12 The desk (close on the Loeb page)", "Two words on the page are underlined in ink: 'Typhon' and 'Hermes'; small labels inked beside them in the margin.", "Rack from one underline to the other", "TYPHON = SET / HERMES = THOTH")],
++12: [("Card: timeline (history form)", "The camera travels the line from right to left: Plutarch's bust at 100 CE, then a long empty run, then the pyramid mark at 2350 BCE; a bracket inks over the gap.", "Long travel left; settle on the bracket", "c. 2,450 years / Plutarch to us: c. 1,900 years"),
++     ("S1 The wall (pyramid chamber variant)", "Inside the burial chamber of Unas: gabled ceiling with star marks; walls covered in columns of short ink dashes (no false hieroglyphs).", "Slow tilt up the columns", "Pyramid of Unas, Saqqara")],
++13: [("S1 The wall (pyramid chamber)", "The dash-columns; in front, a mummiform king (F2 posture, plain face) lies on a bier on the drawn floor.", "Slow push-in on the bier", ""),
++     ("S1 The wall (upper register)", "In sunk relief the same king, now crowned as Osiris, seated on a block throne; small figures of mourners and a child at his side.", "Hold, then pull back to show all three registers", "")],
++14: [("S10 The sky boat", "SURPRISE PICTURE. Ra's boat (F4 falcon head with disc) on a band of stars; at the prow Set (F4) stands with a long spear, driving it down into a wavy line below the boat (the serpent of chaos as a line only).", "Lateral move with the boat", ""),
++     ("S12 The desk", "A cartouche-shaped label (no signs inside) and a small seated statue of a pharaoh beside it.", "Push in", "Seti I: 'man of Set'")],
++15: [("S12 The desk (Loeb volume)", "The Loeb volume open; a pair of scissors lies across the page, ink-drawn, closed.", "Slow push-in on the page", ""),
++     ("Card: quoted-line", "Short card; Greek key strip at the bottom.", "Hold", "'Here follows the story related in the briefest possible words' / Plutarch, On Isis and Osiris 12, trans. F. C. Babbitt, 1936")],
++16: [("S13 Sais (sacred lake at night)", "A temple wall and obelisks; a round stone-edged lake; Herodotus (F6 bust figure, full body, himation) stands on the paved edge, looking at the water.", "Slow push-in over his shoulder", ""),
++     ("Card: quoted-line", "English only.", "Hold", "'Also at Saïs there is the burial-place of him whom I account it not pious to name in connexion with such a matter,' / Herodotus 2.170, trans. G. C. Macaulay, 1890"),
++     ("S13 Sais (lake, night rite)", "Small boats with lamps on the lake; a shrine carried; figures with raised arms. Herodotus turns away.", "Pull back; hold on his back", "'On this lake they perform by night the show of his sufferings' / Herodotus 2.171, trans. Macaulay")],
++17: [("S3 Palace hall (night)", "Osiris (F1) asleep on a couch on a drawn floor; his long shadow on the floor; Set (F4) crouches and lays a knotted measuring cord along the shadow, end to end.", "Very slow lateral move along the cord", ""),
++     ("S3 Workshop corner", "Carpenters (F6) fit planks; the chest takes shape, lid propped beside it, ornament inking in.", "Push in on the empty chest", "")],
++
++# ---------------- CHAPTER 2 ----------------
++18: [("Card: chapter title", "Lotus-bud border; blue rule.", "4 s", "II / The Chest"),
++     ("S3 Palace hall (dark corner)", "A ring of ink silhouettes (F6) with cups closes in around Set; the ring grows as the camera pulls back until it is seventy-two small heads. A tall foreign queen (F3, no headdress, wrap) stands beside him.", "Pull back as the ring fills", "'formed a group of conspirators seventy-two in number' / Plutarch 13, trans. Babbitt")],
++19: [("S3 Palace hall (banquet)", "The opening-frame hall, now full: guests reclining, lamps, Osiris (F1) at the head. Four bearers (F6) carry the chest in on poles.", "Lateral follow with the bearers", ""),
++     ("S3 Palace hall (close)", "Guests lean forward from their couches to look; the lid's carving catches the lamplight.", "Slow push-in on the chest", "")],
++20: [("S3 Palace hall", "Set (F4) stands beside the chest, one hand on the lid, the other arm open to the room, elbow soft; guests laugh.", "Push in on Set", ""),
++     ("Card: quoted-line", "English only, lettered line by line.", "Slow push-in", "'jestingly promised to present it to the man who should find the chest to be exactly his length when he lay down in it' / Plutarch 13, trans. Babbitt")],
++21: [("S3 Palace hall", "A guest climbs out, laughing, too short; another, too broad; then Osiris (F1) lowers himself in, smiling, and lies back.", "Lateral, then tilt down into the chest", ""),
++     ("S3 Palace hall (close)", "Conspirators run in from both sides; the lid comes down. CUT on the lid meeting the chest. Then: a ladle of molten lead, ochre glow with umber core, tilting over the seam (no figure inside visible).", "Snap push-in; hold on the ladle", "")],
++22: [("S4 Nile at night", "Bearers wade in and let the chest go; FIRST BLUE: a single Egyptian-blue line inks under the chest as the current takes it.", "Follow the chest downstream", ""),
++     ("Card: map (Delta)", "The Delta branches in ink; the easternmost-but-one branch is traced to the sea.", "Follow the branch north", "Tanitic mouth"),
++     ("Card: quoted-line", "Two short lines.", "Hold", "'the seventeenth day of Athyr' ... 'in the twenty-eighth year of the reign of Osiris' / Plutarch 13, trans. Babbitt")],
++23: [("S3 Palace hall to S1 wall (transition)", "The banquet drawing is wiped by raking light from the upper left: ink and paper turn to incised limestone; the couches and the chest flatten to outlines, then fade from the stone, leaving bare dressed surface.", "Static during the wipe", ""),
++     ("S12 The desk", "Three crossed-out labels pinned beside the Loeb: BANQUET, GAME, CHEST; next to them an empty limestone fragment.", "Slow push-in", "In no surviving Egyptian text")],
++24: [("S1 The wall (Nedyt shore)", "Sunk relief: a baseline, water lines on one side; Osiris lying on the baseline. Nothing else. A ruled empty text column beside him.", "Slow push-in", ""),
++     ("Card: quoted-line", "English only.", "Hold", "'his brother Set felled him to the earth in Nedyt' / Pyramid Texts §1256, trans. J. H. Breasted, 1912"),
++     ("Card: map (Egypt)", "The Nile valley; a dot near Abydos with a question mark.", "Push in on the dot", "Nedyt? (near Abydos)")],
++25: [("S1 The wall (Nedyt shore)", "Small gods in relief stand on the baseline, looking down at Osiris lying on his side on the shore.", "Lateral move along the gods", ""),
++     ("S1 The wall (trial of Set)", "A register of seated gods on block seats (seats cut first); Set stands before them, arms at his sides.", "Push in on Set", "'I have not done this to him,' / Pyramid Texts §§956-960, trans. Breasted")],
++26: [("S12 The desk", "A drawing of a dark stone slab with a worn, ground-down centre (millstone damage) and ruled empty text lines.", "Push in", "Shabaka Stone, c. 710 BCE (British Museum EA 498)"),
++     ("S2 The two lands (flood variant)", "The flood rises over the fields; ACCENT: a narrow band of Egyptian blue runs along the flood's leading edge.", "Slow tilt down to the water", "'Osiris was drowned in his new water' / trans. Breasted, 1912"),
++     ("Card: versions table", "Row 1 fills: HOW HE DIES.", "Row inks left to right", "Pyramid Texts: 'felled' / Shabaka Stone: 'drowned' / Plutarch: the chest")],
++27: [("S1 The wall (empty middle register)", "HERO IMAGE. The full wall: upper register, king enthroned; lower register, two kites over a bier; the middle register blank. Anubis bending over a bier and a figure rising inked in small side panels.", "Slow pan across the side panels, then settle on the blank", ""),
++     ("S1 The wall (close)", "The blank band alone; a chisel lies on the floor below it, unused.", "Very slow push-in", "")],
++28: [("S12 The desk", "A drawing of a round-topped memorial stone with ruled empty lines; beside it a small inset map with Abydos marked.", "Push in on the stone", "Stela of Ikhernofret, c. 1850 BCE (Berlin)"),
++     ("S1 The wall (procession variant)", "In relief: a crowd follows a portable god's boat; small figures fight around it with sticks (no blows landing); then a burial procession into the desert. Between the fight and the burial, a short blank stretch of stone.", "Lateral travel along the frieze; pause on the blank", "")],
++29: [("S12 The desk", "The Loeb volume and the limestone fragment side by side; a question mark inked between them.", "Pull back", ""),
++     ("Card: map (eastern Mediterranean)", "The chest, tiny, on a blue line at the Delta coast; a dotted drift line inks north along the coast.", "Follow the dotted line north", "")],
++
++# ---------------- CHAPTER 3 ----------------
++30: [("Card: chapter title", "Lotus-bud border; blue rule.", "4 s", "III / The Pillar at Byblos"),
++     ("S4 Nile bank (day)", "Isis (F3, mourning dressing) kneels on the bank (ground drawn first), cuts a lock of hair; it falls on the sand. She rises and walks, asking a fisherman, a woman at a well.", "Lateral follow", ""),
++     ("S4 Nile bank", "Three children (F6) on the bank point downstream; Isis bends to them.", "Push in on the pointing hands", "")],
++31: [("S1 The wall (two kites variant)", "A kite in relief flies over a long baseline of marsh; ink-wash version of the same kite above the Delta, wings wide.", "Cut between stone and paper versions on the sentence end", "Stela of Amenmose, Louvre C 286"),
++     ("Card: quoted-line", "English only.", "Slow push-in", "'Isis the magician avenged her brother. She went about seeking for him untiringly.' / 'She flew round and round over this earth uttering wailing cries of grief,' / Hymn to Osiris, trans. E. A. W. Budge, 1912")],
++32: [("S1 The wall (two kites)", "Two kites in relief, one on the right and one on the left of a bier; the left one wears the house-and-basket sign above its head (Nephthys), the right the throne sign (Isis).", "Slow push-in", "'Isis comes, Nephthys comes, one of them on the right, one of them on the left' / Pyramid Texts §§1255-6, trans. Breasted"),
++     ("S1 The wall (funeral register)", "Two women mourners in relief, one at each end of a funeral bier, arms raised to their heads at a soft angle.", "Lateral move", "")],
++33: [("Card: map (eastern Mediterranean)", "The dotted drift line reaches Byblos; the chest (blue line under it) touches the shore.", "Push in on Byblos", "BYBLOS (Lebanon today)"),
++     ("S5 Byblos shore", "Waves set the chest among a low heather bush on the sand; the bush thickens and climbs into a great trunk, enclosing the chest (cutaway shows it inside).", "Slow tilt up with the growth", "'the waves had gently set it down in the midst of a clump of heather' / Plutarch 15, trans. Babbitt")],
++34: [("S5 Byblos shore", "The king of Byblos (F6, bearded, long robe) admires the trunk; workers fell it.", "Pull back", ""),
++     ("S5 Byblos palace hall", "The trunk dressed as a pillar under the roof beams; cutaway hint of the chest inside.", "Tilt up the pillar", ""),
++     ("S5 Byblos spring", "Isis (F3) sits on a stone by a spring (stone drawn first); maids approach; then Isis seated with the baby in her arms.", "Lateral", "")],
++35: [("S5 Byblos night nursery", "Hearth with ochre fire; Isis lays the baby on the embers, calm; the child unharmed. No red.", "Slow push-in", ""),
++     ("S5 Byblos palace hall (night)", "A small swallow (forked tail) circles the pillar; the queen (F3, Byblos dressing) in a doorway, hands to her face.", "Circle with the swallow, stop on the queen", "'She herself would turn into a swallow and flit about the pillar with a wailing lament' / Plutarch 16, trans. Babbitt")],
++36: [("S5 Byblos night nursery", "The queen snatches the baby from the hearth; Isis stands.", "Hold", ""),
++     ("Card: cross-link", "A small inset drawing from film 1: a veiled nurse and a baby over a fire, in the same pose.", "Slow push-in", "Demeter at Eleusis: see Persephone and Hades")],
++37: [("S5 Byblos palace hall", "Isis, now tall with the throne sign, the court bowing (F6); she lifts the pillar free and cuts the wood away; the chest is revealed.", "Push in on the chest", ""),
++     ("S5 Byblos temple", "The cut wood stands wrapped in linen on a plinth, with lamps.", "Hold", ""),
++     ("Card: djed pillar", "A plain djed pillar drawn as an object, with a question-mark label.", "Hold", "djed pillar? (a modern suggestion)")],
++38: [("S6 Delta marsh (boat)", "A ship's small boat beaches in the reeds; Isis kneels by the open chest, her face lowered to it.", "Slow push-in", ""),
++     ("S4 Nile at night (moon)", "Set (F4) with a hunting bow walks the bank by an ochre moon; he stops at the hidden chest.", "Lateral follow; stop", ""),
++     ("Card: map (Egypt)", "Fourteen small ink marks spread out over the map of Egypt from a single point.", "Pull back as the marks spread", "'Recognizing the body he divided it into fourteen parts' / Plutarch 18, trans. Babbitt")],
++39: [("Card: versions table", "Row 2 fills: HOW MANY PIECES.", "Row inks left to right", "Plutarch: 14 / Diodorus: 26 / Egyptian temple lists: up to 42"),
++     ("Card: map (Egypt)", "Small tomb marks appear at towns up and down the river.", "Travel along the river", "'a tomb of Osiris'")],
++40: [("S6 Delta marsh", "Isis (F3) seated in a papyrus skiff, paddling through reeds; a crocodile half-submerged at the edge keeps away.", "Lateral follow", ""),
++     ("Card: three fish", "Three distinct Nile fish outlines in a row (one long-snouted), labelled. Nothing else.", "Hold", "the lepidotus, the sea-bream, the pike / 'the lepidotus, the sea-bream, and the pike had fed upon it' / Plutarch 18, trans. Babbitt")],
++41: [("S1 The wall (gathering)", "Relief: Isis and Nephthys kneel on the baseline, gathering; Anubis (jackal head) bends over a bier wrapping linen; Thoth (ibis) stands with a palette.", "Slow pan", ""),
++     ("S7 Embalming place", "Paper version: Anubis winds a linen roll around a wrapped form on the bier under a canopy; the outline closes into a single mummy shape.", "Push in as the outline closes", "")],
++42: [("S7 Embalming place (night)", "A kite hovers above the bier, wings fanning slowly. Nothing else. (Advertiser ceiling: no other image.)", "Hold; slight push-in", ""),
++     ("S1 The wall (two kites, matched)", "The same composition in relief; cut between paper and stone on the sentence end.", "Hold", "'She made light [to come forth] from her feathers, she made air to come into being by means of her two wings,' / 'she drew from him his essence, and she made therefrom an heir.' / Hymn to Osiris, trans. Budge")],
++43: [("S1 The wall (empty middle register)", "The three registers again: the king enthroned above, the kites below, the blank between.", "Slow tilt from top register to bottom, pausing on the blank", ""),
++     ("S11 The Duat", "Osiris (F2, mummiform, umber-black face) standing on a low plinth in umber dark.", "Tilt down into the dark", ""),
++     ("S6 Delta marsh", "Isis walks into the papyrus thicket, one hand on her belly; far off on the desert edge, Set seated on a block throne.", "Pull back", "")],
++
++# ---------------- CHAPTER 4 ----------------
++44: [("Card: chapter title", "Lotus-bud border; blue rule.", "4 s", "IV / The Child in the Marsh"),
++     ("S6 Chemmis (papyrus thicket)", "HERO. Isis (F3) seated on a papyrus clump nursing Horus the Child (F5); a kite circles above.", "Slow push-in", "'She suckled the child in solitariness' / Hymn to Osiris, trans. Budge")],
++45: [("S13 Sais / Buto lake variant", "An island with palms in a temple lake; Herodotus on the bank, arms folded.", "Hold; the island does not move", ""),
++     ("S13 (close)", "Herodotus raises an eyebrow; a reed marker on the island stays fixed against a post on the bank.", "Hold", "Herodotus 2.156")],
++46: [("S6 Delta marsh", "Horus the Child lying stung on the ground; a small scorpion silhouette retreating. Isis kneels, arm raised to the sky.", "Push in", ""),
++     ("S10 The sky boat", "Ra's boat halts on the star band; Thoth (ibis) steps down a line of light.", "Tilt down with Thoth", ""),
++     ("S12 The desk (healing statue)", "A small stone stela with the child on crocodiles; a hand pours water over it into a basin.", "Push in on the water", "Metternich Stela, c. 360 BCE (Metropolitan Museum)")],
++47: [("S6 Chemmis", "Horus the Child seated on a lotus, side-lock, finger to his lips.", "Slow push-in", ""),
++     ("S12 The desk", "A small Roman bronze of the same child with finger to lips; a label beside it.", "Hold", "Egyptian: 'child' / Greek and Roman: 'hush'")],
++48: [("S8 Desert and hills", "On drawn ground: Osiris (F2 standing, solid umber-black, not translucent) faces the grown Horus (F4 falcon, double crown); Horus with a spear.", "Slow lateral move between them", ""),
++     ("Card: quoted-line", "Two lines.", "Hold", "'asked Horus what he held to be the most noble of all things.' / 'To avenge one's father and mother for evil done to them,' / Plutarch 19, trans. Babbitt")],
++49: [("S1 The wall (two rivals)", "Relief: Horus and Set facing each other on a baseline, arms forward; ACCENT: a blue wedjat eye lifts out of the relief from Horus's side and drifts away.", "Follow the eye", ""),
++     ("S12 The desk", "Two small separate papyrus fragments slide together and are pinned.", "Push in", "")],
++50: [("S1 The wall", "Thoth (ibis) holds up the blue wedjat eye; it inks whole.", "Push in on the eye", "the sound eye"),
++     ("S1 The wall (offering)", "Horus offers the blue eye to Osiris enthroned; Osiris's hand rises to take it.", "Hold", "'He hath taken away his eye from him; he hath given it to thee,' / Pyramid Texts §§575-582, trans. Breasted")],
++51: [("S8 Desert battlefield", "Horus's men and Set's men (silhouettes) in a ragged line; then Set (F4) with arms bound behind, led to Isis; Isis gestures, and the bonds fall.", "Lateral", ""),
++     ("S3 Palace hall", "Horus reaches and lifts the crown from Isis's head (no blow); Thoth places a cow-horned helmet on her.", "Push in", "'wrested the royal diadem from her head; but Hermes put upon her a helmet like unto the head of a cow' / Plutarch 19, trans. Babbitt")],
++52: [("S9 Tribunal (paper version)", "Set points at Horus before seated gods (seats first); the gods raise hands for Horus.", "Hold", "'Typhon formally accused Horus of being an illegitimate child' / Plutarch 19, trans. Babbitt"),
++     ("S12 The desk (Loeb, close)", "HERO. Plutarch's page; one sentence inked dark; the next lines are blank.", "Slow push-in", "'These are nearly all the important points of the legend, with the omission of the most infamous of the tales, such as that about the dismemberment of Horus and the decapitation of Isis.' / Plutarch 20, trans. Babbitt"),
++     ("S12 The desk", "A papyrus roll beside the Loeb begins to unroll by itself.", "Pan to the roll", "")],
++
++# ---------------- CHAPTER 5 (papyrus strip; no quote cards) ----------------
++53: [("Card: chapter title", "Lotus-bud border; blue rule.", "4 s", "V / Eighty Years in Court"),
++     ("S12 The desk", "The roll unrolling: on the left, a column of short dashes under a tiny lute (the love songs); on the right, painted figures begin.", "Pan along", "Papyrus Chester Beatty I, Thebes, c. 1147 BCE / Chester Beatty Library, Dublin")],
++54: [("S9 Tribunal (papyrus skin)", "The papyrus strip: a shared baseline, then nine block seats inked in, then the nine gods seated on them, Ra (falcon and disc) larger at the head.", "Lateral travel along the bench", "The Ennead"),
++     ("S9 Tribunal", "Horus standing before the bench; the score strip appears along the top edge, empty, marked 80 YEARS.", "Hold", "")],
++55: [("S9 Tribunal", "Thoth and Shu (feather) lean forward, arms out toward Horus.", "Push in on the two", ""),
++     ("S10 The sky boat (papyrus skin)", "A small vignette: Set at the prow spearing the wavy line.", "Hold", ""),
++     ("S9 Tribunal", "Ra waves a hand dismissively at Horus.", "Hold", "")],
++56: [("S9 Tribunal (letter)", "Thoth writes; a rolled letter with a seal flies along the strip to Neith (F3, flat-topped crown) on her seat; she answers, arm raised to the sky.", "Follow the letter", "NEITH"),
++     ("S9 Tribunal", "Ra lying on his back on a mat, turned away; Hathor (horns and disc) stands by him, he sits up laughing. (How she does it is not shown.)", "Hold", "")],
++57: [("S9 Tribunal", "Set rises with a long sceptre raised; the gods lean back.", "Push in", ""),
++     ("S9 Island and ferry variant", "A river strip; an island with a pavilion; a ferryman (F6) with a pole at a landing.", "Lateral", "NEMTY, ferryman")],
++58: [("S9 Island and ferry", "Isis as a bent old woman (stick, shawl) with a small bowl; the ferryman shakes his head; she holds out a small ochre ring; he takes it.", "Hold", ""),
++     ("S9 Island and ferry (insert)", "The ferryman's feet on the deck; a small tally mark.", "Quick insert", "(later: his toes)")],
++59: [("S9 Island", "Isis, now a young woman, walks among trees; Set turns toward her.", "Lateral", ""),
++     ("S9 Island", "She speaks; a small inset vignette above her: a herdsman's grave, cattle, a boy pushed away by a stranger. Set throws his arms up in outrage.", "Push in", "")],
++60: [("S8 Lone tree (papyrus skin)", "A kite perches on the top of an acacia; Set below, looking up.", "Tilt up", ""),
++     ("Card: word card", "One word, two meanings.", "Hold", "CATTLE = OFFICE"),
++     ("S9 Tribunal", "Ra nods; the score strip ticks one mark for Horus; nothing else moves.", "Hold", "")],
++61: [("S8 River with hippos", "Two hippo heads and backs above the water; one submerges. Isis on the bank throws a harpoon; the line arcs out.", "Lateral", ""),
++     ("S8 River with hippos", "The line goes slack, then taut again; one hippo rises, mouth open; Isis lets the line fall.", "Hold", "")],
++62: [("S8 River (bank)", "Horus rises from the water; CUT before any blow.", "Hold", ""),
++     ("S8 Desert and hills", "A flint statue of a woman, standing, with no head; smooth stone, no wound. Small gods look at it.", "Slow push-in", ""),
++     ("S12 The desk", "A small inset recalls the cow-helmet picture from p51 beside the Loeb.", "Hold", "")],
++63: [("S8 Desert and hills (lone tree)", "Horus asleep under a tree; Set kneels; ACCENT: two blue wedjat eyes lift away and sink into the hillside; two lotus buds rise from the spot.", "Tilt down to the lotuses", ""),
++     ("Card: versions table", "Row 3 fills: WHO HEALS THE EYE.", "Row inks", "Pyramid Texts: Thoth / Chester Beatty: Hathor (gazelle's milk)")],
++64: [("S9 Tribunal", "A lettuce bed in a garden plot on the papyrus strip; Isis tends it.", "Hold", ""),
++     ("S9 Tribunal", "Before the bench, a gold disc rises over Set's head; the gods recoil; Thoth lifts the disc away and sets it on his own head.", "Push in on the disc", "")],
++65: [("S8 River (boats)", "Two boats side by side: Horus's (wood plastered white) floats; Set's, a slab of mountain, sinks.", "Lateral", ""),
++     ("S9 Tribunal", "The score strip ticks again; the bench sits unmoved.", "Hold", "")],
++66: [("S9 Tribunal", "The score strip is now full of ticks for Horus; Thoth rises holding a blank papyrus and points down, off the bottom of the strip.", "Pull back along the strip", "")],
++67: [("S11 The Duat", "Osiris (F2) seated on a block throne in umber dark, writing; a letter rolls up and rises.", "Tilt up with the letter", ""),
++     ("S9 Tribunal", "Ra reads, shrugs; barley and wheat stalks drawn beside the bench in ink and ochre.", "Hold", "")],
++68: [("S11 The Duat", "Behind Osiris, a crowd of dark messenger silhouettes on the ground line, faces unseen.", "Slow pull back", ""),
++     ("S9 Tribunal", "HERO. Thoth reads the second letter aloud; all nine gods lean toward it; nobody moves.", "Very slow push-in", "")],
++
++# ---------------- CHAPTER 6 ----------------
++69: [("Card: chapter title", "Lotus-bud border; blue rule.", "4 s", "VI / The Judge of the Dead"),
++     ("S9 Tribunal", "Set, arms bound behind, led in by Isis; he bows his head. Horus steps forward and Ra places the white crown on him; he is seated on a throne (seat drawn first). Isis raises both arms.", "Lateral then push in on the crown", "")],
++70: [("S10 The sky boat (thunder variant)", "Set stands beside Ra on the boat; ink thunder strokes radiate from him across the sky.", "Tilt up", ""),
++     ("S2 The two lands", "A line divides the map: black field labelled HORUS, desert labelled SET.", "Hold", "")],
++71: [("S2 The two lands", "A living pharaoh in the double crown with a falcon above him; behind him a mummiform king.", "Slow push-in", ""),
++     ("Card: family tree (succession)", "Father > son arrows; a crossed-out brother arrow.", "Hold", "father to son, not brother to brother")],
++72: [("S11 The Duat", "HERO. Osiris (F2) enthroned in his kiosk, wrapped, umber-black face, white crown with plumes, crook and flail crossed.", "Slow tilt down into the Duat", ""),
++     ("S7 Embalming place", "The mummy on the bier rises to an elbow (the waking), then the frame darkens.", "Hold", "")],
++73: [("S12 The desk", "A king's sarcophagus lid; then a painted wooden coffin of an official; then a papyrus roll unrolling with a name space.", "Pan across the three", "Coffin Texts c. 2000 BCE / Book of the Dead from c. 1550 BCE"),
++     ("S11 Hall of Two Truths (papyrus skin)", "The roll's first scene: a man and wife in white linen bowing.", "Pan along", "")],
++74: [("S11 Hall of Two Truths", "A balance (film 2 balance rig) on a drawn floor: heart-jar on one pan, the feather of Maat on the other; Anubis steadies the plumb line.", "Push in on the pans", ""),
++     ("S11 Hall of Two Truths", "The strip of forty-two tiny seated judges inks in left to right above.", "Lateral", "")],
++75: [("S11 Hall of Two Truths", "Thoth (ibis) writing with his palette beside the balance; Ani and his wife standing.", "Hold", "'The heart of Osiris hath in very truth been weighed, and his Heart-soul hath borne testimony on his behalf;' / Book of the Dead, Papyrus of Ani, trans. E. A. W. Budge"),
++     ("S11 Hall of Two Truths", "Ammit (crocodile head, lion forebody, hippo hindquarters) sits beside the scale, watching.", "Push in on Ammit", "'The devourer Am-mit shall not be permitted to prevail over him.' / trans. Budge")],
++76: [("S11 Hall of Two Truths", "Horus (falcon) leads Ani by the hand along the ground line.", "Lateral follow", ""),
++     ("S11 Osiris's kiosk", "Osiris enthroned; Isis and Nephthys stand behind him; Ani kneels before them.", "Hold", "")],
++77: [("S1 The wall (empty middle register)", "The wall again; a small strip of three earlier quote snippets inks along the bottom of the frame, clear of the tag corner.", "Slow push-in on the blank", "'felled' / 'on his side' / 'drowned'"),
++     ("S1 The wall (lower register)", "The mummiform king rising to an elbow in relief.", "Tilt down", "")],
++78: [("S2 The two lands (section through the soil)", "A tomb chamber below ground; on the floor a shallow wooden tray in the outline of Osiris, filled with soil.", "Slow tilt down into the chamber", ""),
++     ("S2 The two lands (flood variant)", "ACCENT: the blue flood line passes over the ground above; in the dark tray, barley shoots (ink and ochre) push up.", "Hold; slow tilt up through the soil", "")],
++
++# ---------------- WHAT WAS LEFT OUT ----------------
++79: [("S12 The desk", "Four insets in a row, each with its tag: the wall (blank band), Herodotus's bust (a blank name label), the Loeb page (blank lines), the papyrus (a blank where the murder would be).", "Slow lateral pass", "PRIESTS: the death / HERODOTUS: the name / PLUTARCH: the 'infamous' tales / PAPYRUS: the murder"),
++     ("Card: versions table", "Row 4 fills: WHO LEAVES OUT WHAT.", "Row inks", "")],
++80: [("S12 The desk", "The Loeb volume laid open beside a limestone fragment, edges touching; the two halves of one picture line up across the join.", "Push in on the join", "")],
++81: [("S13 Philae (island temple)", "The temple on its island; the doors drawn shut.", "Slow pull back over the water", "Philae, closed c. 537 CE (Procopius)"),
++     ("S12 The desk", "The Loeb volume closes; on its cover a small banquet couch and a chest.", "Hold", "")],
++82: [("S1 The wall (empty middle register)", "The wall alone: king above, kites below, the blank band; ACCENT: beneath it, one small blue wedjat eye inks in.", "Slow pull back; hold", ""),
++     ("END CARD: the wall", "The same wall, middle register empty, the small blue wedjat beneath.", "Hold 8 s", "Myths in Ink / Subscribe for more")],
++}

@@ -1,0 +1,11 @@
+{
+  "label": "osiris-script-2",
+  "model": "opus",
+  "cost_usd": 3.3267662999999996,
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 54,
+  "duration_ms": 735754,
+  "session_id": "0d93e55f-01e7-4749-be03-a0ace19a14d1",
+  "permission_denials": 0
+}
