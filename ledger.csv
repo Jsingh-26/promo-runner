@@ -16,3 +16,4 @@ time_utc,label,model,cost_usd,is_error,turns
 2026-12-21T17:27:30.496Z,osiris-ch3b,opus,3.72,false,59
 2026-12-25T05:40:48.953Z,credit-check-2026-12-25-11,haiku,0.00,false,1
 2026-12-25T06:19:06.151Z,obj-rope-bed-1,claude-opus-5-6,1.27,false,14
+2026-12-25T07:50:58.962Z,obj-coiled-basket-1,claude-opus-5-6,0.78,false,16
