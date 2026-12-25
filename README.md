@@ -21,6 +21,9 @@ scripts/dispatch.sh status            # credit left
 Model rule (his): Fable only for planning, and planning stays in the chat; `sonnet` for mechanical steps (default),
 `opus` for the rest. Default cap $3 a run.
 
+Extra inputs of the workflow (gh api dispatch only, not in dispatch.sh): `effort` (low to max, passed as `--effort`),
+`cli_version` (pin it when runs are compared), `blender` (installs bpy 5.3.1). Model can also be the full id `claude-opus-5-6`.
+
 ## What comes back
 `runs/<label>/`: `RESULT.md` (Claude's summary), `summary.json` (cost, turns, error), `task.md`, `changes.patch`
 (file changes when a target repo was given, or new files otherwise), `credit-after.txt`. Nothing is ever pushed to

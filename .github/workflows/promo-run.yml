@@ -22,8 +22,21 @@ on:
       model:
         description: "sonnet = mechanical (default), opus = harder work, haiku = trivial"
         type: choice
-        options: [sonnet, opus, haiku]
+        options: [sonnet, opus, haiku, claude-opus-5-6]
         default: sonnet
+      effort:
+        description: "Effort level; empty = the model's own default"
+        type: choice
+        options: ["", low, medium, high, xhigh, max]
+        default: ""
+      cli_version:
+        description: "Claude Code version (pin it when runs are compared)"
+        required: false
+        default: "latest"
+      blender:
+        description: "Install Blender's Python module (bpy) before the run"
+        type: boolean
+        default: false
       budget_usd:
         description: "Hard cap in USD for this run"
         required: false
@@ -52,6 +65,8 @@ jobs:
       TARGET_REPO: ${{ inputs.target_repo }}
       TARGET_REF: ${{ inputs.target_ref }}
       TASK_FILE: ${{ inputs.task_file }}
+      EFFORT: ${{ inputs.effort }}
+      CLI_VERSION: ${{ inputs.cli_version }}
       TASK_TEXT: ${{ inputs.task }}
     steps:
       - uses: actions/checkout@v4
@@ -66,6 +81,8 @@ jobs:
           [[ -z "$TARGET_REPO" || "$TARGET_REPO" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || { echo "Bad target_repo"; exit 1; }
           [[ -z "$TARGET_REF" || "$TARGET_REF" =~ ^[A-Za-z0-9._/-]+$ ]] || { echo "Bad target_ref"; exit 1; }
           [[ "$BUDGET" =~ ^[0-9]+(\.[0-9]+)?$ ]] || { echo "Bad budget"; exit 1; }
+          [[ "$EFFORT" =~ ^(|low|medium|high|xhigh|max)$ ]] || { echo "Bad effort"; exit 1; }
+          [[ "$CLI_VERSION" =~ ^(latest|[0-9]+\.[0-9]+\.[0-9]+)$ ]] || { echo "Bad cli_version"; exit 1; }
           [ -e "runs/$LABEL" ] && { echo "runs/$LABEL already exists; pick a new label"; exit 1; } || true
           if [ -n "$TASK_FILE" ]; then
             [[ "$TASK_FILE" =~ ^tasks/[A-Za-z0-9._-]+\.md$ && -f "$TASK_FILE" ]] || { echo "task_file must be an existing tasks/*.md"; exit 1; }
@@ -93,6 +110,18 @@ jobs:
           git -C "$RUNNER_TEMP/work" config user.email promo-runner@users.noreply.github.com
           git -C "$RUNNER_TEMP/work" add -A && git -C "$RUNNER_TEMP/work" commit -q --allow-empty -m base
 
+      - uses: actions/setup-python@v5
+        if: inputs.blender
+        with:
+          python-version: "3.13"
+
+      - name: Install Blender's Python module
+        if: inputs.blender
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 libice6
+          python -m pip install -q bpy==5.3.1 numpy pillow
+          python -c "import bpy; print(bpy.app.version_string)"
+
       - name: Run Claude on the promo key
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY_PROMO }}
@@ -101,8 +130,9 @@ jobs:
           [ -n "$ANTHROPIC_API_KEY" ] || { echo "Secret ANTHROPIC_API_KEY_PROMO is not set"; exit 1; }
           cd "$RUNNER_TEMP/work"
           set +e
-          npx -y @anthropic-ai/claude-code@latest -p \
+          npx -y "@anthropic-ai/claude-code@$CLI_VERSION" -p \
             --model "$MODEL" \
+            ${EFFORT:+--effort "$EFFORT"} \
             --max-budget-usd "$CAP" \
             --output-format json \
             --permission-mode bypassPermissions \
@@ -110,6 +140,7 @@ jobs:
             < "$RUNNER_TEMP/task.md" > "$RUNNER_TEMP/out.json" 2> "$RUNNER_TEMP/stderr.log"
           echo "exit=$?" > "$RUNNER_TEMP/exit.txt"
           tail -c 3000 "$RUNNER_TEMP/stderr.log" || true
+          mkdir -p "$RUNNER_TEMP/transcript" && cp -r "$HOME/.claude/projects/." "$RUNNER_TEMP/transcript/" 2>/dev/null || true
 
       - name: Collect results
         if: always()
@@ -135,6 +166,7 @@ jobs:
           path: |
             ${{ runner.temp }}/changes.patch
             ${{ runner.temp }}/out.json
+            ${{ runner.temp }}/transcript
           retention-days: 14
           if-no-files-found: ignore
 
