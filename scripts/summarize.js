@@ -8,11 +8,19 @@ let j = {};
 try { j = JSON.parse(raw.slice(start)); } catch { j = { is_error: true, result: raw.slice(0, 4000) || 'No output' }; }
 const summary = {
   label, model,
+  effort: process.env.EFFORT || null,
   cost_usd: j.total_cost_usd ?? 0,
   is_error: !!j.is_error,
   subtype: j.subtype ?? null,
   num_turns: j.num_turns ?? null,
   duration_ms: j.duration_ms ?? null,
+  duration_api_ms: j.duration_api_ms ?? null,
+  usage: j.usage ? {
+    input: j.usage.input_tokens, output: j.usage.output_tokens,
+    thinking: j.usage.output_tokens_details?.thinking_tokens ?? null,
+    cache_write: j.usage.cache_creation_input_tokens, cache_read: j.usage.cache_read_input_tokens,
+  } : null,
+  model_usage: j.modelUsage ?? null,
   session_id: j.session_id ?? null,
   permission_denials: (j.permission_denials || []).length,
 };
