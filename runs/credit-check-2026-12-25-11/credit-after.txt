@@ -1,0 +1,11 @@
+Promo credit: $72.01 as of 2026-12-17T20:45:00Z; spent since $64.19 in 16 runs; left about $7.82
+  2026-12-21T16:19:50.123Z  osiris-kit-cast  opus  $6.08
+  2026-12-21T16:20:21.922Z  osiris-kit-wall-cards  opus  $6.88
+  2026-12-21T16:20:57.968Z  osiris-kit-sets  opus  $4.65
+  2026-12-21T16:23:18.457Z  osiris-kit-props  opus  $4.55
+  2026-12-21T16:43:13.563Z  osiris-ch0-ch7  opus  $3.48
+  2026-12-21T16:53:27.636Z  bronze-ch7-1  opus  $4.58
+  2026-12-21T16:53:33.523Z  bronze-ch3b-1  opus  $4.20
+  2026-12-21T17:02:31.338Z  osiris-ch4  opus  $3.29
+  2026-12-21T17:27:30.496Z  osiris-ch3b  opus  $3.72
+  2026-12-25T05:40:48.953Z  credit-check-2026-12-25-11  haiku  $0.00

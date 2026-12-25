@@ -1,0 +1,11 @@
+{
+  "label": "credit-check-2026-12-25-11",
+  "model": "haiku",
+  "cost_usd": 0.000973925,
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 1,
+  "duration_ms": 951,
+  "session_id": "8fdb257c-0005-4087-8f54-015cfff705c5",
+  "permission_denials": 0
+}
