@@ -1,0 +1,38 @@
+{
+  "label": "obj-rope-bed-1",
+  "model": "claude-opus-5-6",
+  "effort": "low",
+  "cost_usd": 1.2668864,
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 14,
+  "duration_ms": 708782,
+  "duration_api_ms": 363802,
+  "usage": {
+    "input": 20,
+    "output": 42907,
+    "thinking": 20079,
+    "cache_write": 63481,
+    "cache_read": 456307
+  },
+  "model_usage": {
+    "claude-opus-5-6": {
+      "inputTokens": 20,
+      "outputTokens": 42907,
+      "cacheReadInputTokens": 456307,
+      "cacheCreationInputTokens": 63481,
+      "webSearchRequests": 0,
+      "costUSD": 1.2668864,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 20079,
+      "cacheCreationEphemeral5mInputTokens": 63481,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-opus-5-6",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "session_id": "df2e981b-5677-4bee-8f6d-4e893eccb094",
+  "permission_denials": 0
+}
