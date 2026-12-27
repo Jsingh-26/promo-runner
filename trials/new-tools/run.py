@@ -54,11 +54,15 @@ def hydrilla(key):
     d = curl(b + "/text-to-3d", key, {"prompt": PROP}); t = d["id"]; note("hydrilla job", t, "credits used:", d.get("credits_used"))
     end = time.time() + 25 * 60; r = {}
     while time.time() < end:
-        time.sleep(10); r = curl(f"{b}/tasks/{t}", key)
+        time.sleep(10)
+        try: r = curl(f"{b}/tasks/{t}", key)
+        except Exception as e: note("look-up", repr(e)[:200]); continue
         if r.get("status") in ("SUCCEEDED", "FAILED", "CANCELLED"): break
     if r.get("status") != "SUCCEEDED": raise RuntimeError("job " + str(r.get("status")) + " " + json.dumps(r)[:400])
-    r = r["result"]; save(r.get("mesh_url"), "donkey.glb")
-    if r.get("preview_image_url"): save(r["preview_image_url"], "donkey-preview.png")
+    r = r["result"]; note("result", json.dumps({k: v for k, v in r.items() if "url" not in k})[:600])
+    for u, f in ((r.get("mesh_url"), "donkey.glb"), (r.get("preview_image_url"), "donkey-preview.png")):   # file hosts get no key
+        if u and u.startswith("https://"): note(f, subprocess.run(["curl", "-sSfL", "--max-time", "180", "-o", str(OUT / f), u], capture_output=True, text=True).stderr or "saved")
+    if not (OUT / "donkey.glb").exists(): raise RuntimeError("made, but not downloaded; look it up by its id")
 want = pathlib.Path(__file__).with_name("go.txt").read_text().split(); ok = True
 for name, fn, sec in (("viggle", viggle, "VIGGLE_API_KEY"), ("hydrilla", hydrilla, "HYDRILLA_API_KEY")):
     key = os.environ.get(sec, "").strip()
