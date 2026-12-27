@@ -1,6 +1,6 @@
 """One free test each of Viggle (movement from text) and Hydrilla (3D prop from text). Keys come from repository secrets.
 Uses free credits only: Viggle 10 of 100 (once), Hydrilla 45 of 100 (a month). No retries: a failed job is reported, never sent again."""
-import json, os, sys, time, urllib.error, urllib.request, pathlib
+import json, os, subprocess, sys, time, urllib.error, urllib.request, pathlib
 OUT = pathlib.Path("out"); OUT.mkdir(exist_ok=True)
 def note(*a):                                                   # details go into the locked result, never into the public log
     with open(OUT / "log.txt", "a") as f: print(time.strftime("%H:%M:%S"), *a, file=f)
@@ -43,11 +43,21 @@ def viggle(key):
     wait(f"{b}/{m}", key, {"ready"}, {"failed"}, 15)
     save(call(f"{b}/{m}/export?download_type=fbx", key).get("mixamo_url"), "jar-on-head-mixamo.fbx")
     balance(key)
+def curl(url, key, body=None):                                  # curl, as in Hydrilla's own API page; the key goes in by stdin, never on the command line
+    cfg = f'header = "Authorization: Bearer {key}"\nheader = "Content-Type: application/json"\n'
+    a = ["curl", "-sS", "--max-time", "60", "-w", "\n%{http_code}", "-K", "-", url] + (["-X", "POST", "-d", json.dumps(body)] if body is not None else [])
+    out, _, code = subprocess.run(a, input=cfg, capture_output=True, text=True, check=True).stdout.rpartition("\n")
+    if code[:1] != "2": raise RuntimeError(f"HTTP {code} {out[:400]}")
+    return json.loads(out)
 def hydrilla(key):
     b = "https://backend.hydrilla.ai/v1/3d"
-    d = call(b + "/text-to-3d", key, {"prompt": PROP}); t = d["id"]; note("hydrilla job", t, "credits used:", d.get("credits_used"))
-    r = wait(f"{b}/tasks/{t}", key, {"SUCCEEDED"}, {"FAILED", "CANCELLED"}, 25)["result"]
-    save(r.get("mesh_url"), "donkey.glb")
+    d = curl(b + "/text-to-3d", key, {"prompt": PROP}); t = d["id"]; note("hydrilla job", t, "credits used:", d.get("credits_used"))
+    end = time.time() + 25 * 60; r = {}
+    while time.time() < end:
+        time.sleep(10); r = curl(f"{b}/tasks/{t}", key)
+        if r.get("status") in ("SUCCEEDED", "FAILED", "CANCELLED"): break
+    if r.get("status") != "SUCCEEDED": raise RuntimeError("job " + str(r.get("status")) + " " + json.dumps(r)[:400])
+    r = r["result"]; save(r.get("mesh_url"), "donkey.glb")
     if r.get("preview_image_url"): save(r["preview_image_url"], "donkey-preview.png")
 want = pathlib.Path(__file__).with_name("go.txt").read_text().split(); ok = True
 for name, fn, sec in (("viggle", viggle, "VIGGLE_API_KEY"), ("hydrilla", hydrilla, "HYDRILLA_API_KEY")):
