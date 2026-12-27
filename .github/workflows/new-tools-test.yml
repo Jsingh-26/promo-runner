@@ -1,0 +1,39 @@
+name: New tools - free test (Viggle, Hydrilla)
+# PUBLIC repo: the log says only done, refused or failed. The result comes back locked (openssl cms, lock.pem); only the
+# holder of the matching key can open it. Runs only when trials/new-tools/go.txt changes on this one branch.
+# go.txt: "check" (are the secrets there? sends nothing), or "viggle", "hydrilla", or both.
+on:
+  push:
+    branches: [claude/project-thread-o5uxhf]
+    paths: [trials/new-tools/go.txt]
+permissions:
+  contents: write
+concurrency:
+  group: new-tools-test
+  cancel-in-progress: false
+jobs:
+  test:
+    if: github.repository == 'Jsingh-26/promo-runner' && github.actor == 'Jsingh-26'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run the free tests
+        env:
+          VIGGLE_API_KEY: ${{ secrets.VIGGLE_API_KEY }}
+          HYDRILLA_API_KEY: ${{ secrets.HYDRILLA_API_KEY }}
+        run: python3 -u trials/new-tools/run.py
+      - name: Lock the result and put it on this branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p trials/new-tools/locked
+          tar -C out -czf /tmp/out.tgz .
+          openssl cms -encrypt -binary -stream -aes256 -outform DER -in /tmp/out.tgz -out "trials/new-tools/locked/$GITHUB_RUN_ID.cms" trials/new-tools/lock.pem
+          git config user.name promo-runner
+          git config user.email promo-runner@users.noreply.github.com
+          git add trials/new-tools/locked; git commit -qm "new tools test: locked result $GITHUB_RUN_ID"
+          git push -q "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" "HEAD:$GITHUB_REF_NAME"
